@@ -875,6 +875,87 @@
       ]
     },
     {
+      "id": "smart-office",
+      "name": "스마트 오피스 냉난방 제어",
+      "category": "IoT · MQTT",
+      "period": "2026.12",
+      "summary": "ESP32 두 대를 센서 노드와 제어 노드로 나누고, 노트북의 Mosquitto 브로커와 Node-RED를 게이트웨이로 써서 실내 온도와 희망 온도에 따라 난방·냉방을 자동으로 켜고 끄는 스마트 냉난방 시스템입니다. 센서 값과 현재 명령은 Node-RED 대시보드에서 실시간으로 확인합니다.",
+      "stack": [
+        "C++ (Arduino)",
+        "ESP32",
+        "MQTT",
+        "Mosquitto",
+        "Node-RED",
+        "JSON",
+        "DHT11",
+        "ADC",
+        "PWM"
+      ],
+      "links": [],
+      "image": "/images/others/smart-office/thumb.webp",
+      "imageAlt": "ESP32 두 대가 꽂힌 브레드보드와 Node-RED 대시보드의 온도·습도 게이지",
+      "sections": [
+        {
+          "title": "프로젝트 배경",
+          "body": "SSAFY 임베디드 AIoT 과정 Day4의 2인 1조 과제(과제6 기획, 과제7 구현)로, 제시된 주제(스마트 조명·도어락·냉난방) 중 냉난방을 골랐습니다. 사무실 한 방의 온도를 재서 다른 방의 냉난방기를 켜고 끄는 상황을 가정하고, 센서를 읽는 보드와 기기를 움직이는 보드를 나눠 MQTT로만 주고받게 했습니다.\n\n과정에서는 라즈베리파이5를 브로커로 쓰지만, 이번에는 노트북에서 Mosquitto 브로커와 Node-RED를 함께 돌려 엣지 게이트웨이 역할을 맡겼습니다."
+        },
+        {
+          "title": "하드웨어 구성",
+          "body": "• ESP32_1 센서 노드 (Node32s): DHT11 온습도 센서 GPIO13, 가변저항 GPIO36(입력 전용 ADC)으로 희망 온도 18–30℃ 설정, 모드 버튼 GPIO18(내부 Pull-up)\n• ESP32_2 제어 노드 (Node32s): 난방 LED GPIO17, 냉방 LED(파랑) GPIO2, 각각 220Ω 저항. 실제 냉난방기 대신 LED로 표시하고 PWM으로 밝기를 조절할 수 있게 했습니다.\n• 게이트웨이: 노트북의 Mosquitto 브로커(1883) + Node-RED 대시보드\n• 두 보드는 같은 2.4GHz Wi-Fi에 연결합니다.",
+          "image": "/images/others/smart-office/wiring.webp",
+          "imageAlt": "ESP32 두 대의 브레드보드 배선도. 시연에서는 난방 LED로 초록 LED를 사용"
+        },
+        {
+          "title": "시스템 구조",
+          "body": "ESP32_1 → floor1/room1/temp → Mosquitto → Node-RED(냉난방 판단) → floor1/room2/temp → ESP32_2\n\n• ESP32_1은 2초마다 {\"temp\", \"humi\", \"target\", \"mode\"} JSON을 발행하고, 버튼으로 모드를 바꾸면 기다리지 않고 바로 한 번 더 보냅니다.\n• Node-RED는 JSON을 받아 명령(HEAT / COOL / OFF)을 정하고, 대시보드의 게이지·차트·텍스트를 갱신합니다.\n• ESP32_2는 명령을 구독해 LED를 켭니다. \"HEAT:128\"처럼 세기를 붙이면 PWM 밝기로 반영합니다."
+        },
+        {
+          "title": "내가 한 일",
+          "body": "• 두 보드의 역할과 핀, MQTT 토픽·메시지 형식(JSON, HEAT/COOL/OFF) 설계\n• ESP32_1: DHT11·ADC 읽기, 버튼 엣지 검출과 50ms 디바운스, millis() 기반 2초 주기 발행\n• ESP32_2: 명령 문자열 파싱과 PWM LED 출력\n• Node-RED: AUTO 판단 함수, 명령이 바뀔 때만 발행, retain 설정, 대시보드 구성\n• 브로커 설정, 보드 업로드, 연결 문제 디버깅"
+        },
+        {
+          "title": "어려웠던 문제와 해결 과정",
+          "body": "브로커, 라이브러리, 업로드에서 막힌 세 가지를 상황, 판단, 해결, 결과 순서로 정리했습니다.",
+          "subsections": [
+            {
+              "title": "Node-RED만 센서 값을 못 받음",
+              "body": "상황: 두 ESP32는 브로커에 연결됐다고 찍히는데, Node-RED의 mqtt in 노드는 연결됨으로 보이면서도 메시지가 하나도 들어오지 않았습니다.\n\n판단: 브로커를 -v 옵션으로 띄워 로그를 보니 ESP32의 접속과 발행은 찍히는데 Node-RED의 접속 기록이 없었습니다. 노트북에는 설치 때 자동 등록된 Mosquitto Windows 서비스(localhost만 수신)와, 외부 보드를 받으려고 0.0.0.0으로 연 설정 파일의 Mosquitto가 함께 떠 있었고, localhost로 접속한 Node-RED만 다른 브로커에 붙어 있었습니다.\n\n해결: Node-RED의 브로커 주소를 localhost 대신 ESP32와 같은 노트북 IP로 바꿔, 세 장치가 같은 브로커를 보게 했습니다.\n\n결과: Node-RED 디버그 창에 2초마다 JSON이 들어오고 ESP32_2로 명령이 내려가는 것을 확인했습니다."
+            },
+            {
+              "title": "MQTT 라이브러리 컴파일 오류",
+              "body": "상황: 수업 라이브러리 EspMQTTClient 1.13.3이 ESP32 보드 패키지 3.3.13에서 'WiFi' was not declared 오류로 컴파일되지 않았습니다.\n\n판단: 새 보드 패키지에서는 WiFi.h가 다른 헤더를 통해 자동으로 포함되지 않는데, 라이브러리 헤더가 이를 직접 include하지 않아 생긴 문제로 봤습니다.\n\n해결: 라이브러리 헤더에 #include <WiFi.h>를 추가했습니다.\n\n결과: 두 스케치 모두 컴파일과 Wi-Fi·MQTT 연결까지 됐습니다."
+            },
+            {
+              "title": "업로드 실패",
+              "body": "상황: 업로드가 \"Unable to verify flash chip connection\"으로 계속 실패했습니다.\n\n판단: 보드 인식과 연결은 되는데 플래시 확인 단계에서 끊겨, 기본 업로드 속도 921600bps가 이 USB 시리얼 칩·케이블 조합에서 안정적이지 않다고 봤습니다.\n\n해결: Upload Speed를 115200으로 낮췄습니다.\n\n결과: 두 보드 모두 업로드가 안정적으로 됐습니다."
+            }
+          ]
+        },
+        {
+          "title": "결과",
+          "body": "AUTO 모드에서 가변저항으로 희망 온도를 바꾸며 실제 보드와 대시보드를 따로 녹화했습니다. 현재 온도(약 26℃)보다 희망 온도를 높이면 난방, 낮추면 냉방, ±0.5℃ 안이면 꺼집니다.",
+          "subsections": [
+            {
+              "title": "실제 보드 동작",
+              "body": "가변저항을 돌리면 ESP32_2의 난방 LED와 냉방 LED가 번갈아 켜지고 꺼집니다.",
+              "image": "/images/others/smart-office/board.mp4",
+              "imageAlt": "가변저항을 돌리자 ESP32_2의 난방 LED(초록)와 냉방 LED(파랑)가 바뀌는 실제 보드 영상"
+            },
+            {
+              "title": "Node-RED 대시보드",
+              "body": "온도·습도 게이지, 최근 10분 온도·목표 차트, 목표 온도와 모드, Room2로 보낸 명령(HEAT / COOL / OFF)이 실시간으로 바뀝니다.",
+              "image": "/images/others/smart-office/dashboard.mp4",
+              "imageAlt": "목표 온도에 따라 Room2 명령이 HEAT, OFF, COOL로 바뀌는 Node-RED 대시보드 영상"
+            }
+          ]
+        },
+        {
+          "title": "한계와 다음 단계",
+          "body": "• 실제 냉난방기 대신 LED로 출력을 표시했고, DHT11은 1℃ 단위라 판단 폭(±0.5℃)이 센서 해상도에 비해 좁습니다.\n• AUTO 판단이 Node-RED에 있어 게이트웨이가 꺼지면 제어가 멈춥니다. 연결이 끊겼을 때 ESP32_2가 안전한 상태(OFF)로 가는 처리가 필요합니다.\n• 과정의 AWS IoT Core 연동(상태 업로드, 원격 명령)은 Node-RED 흐름만 준비했고, 계정 인증 문제로 아직 연결하지 못했습니다. 다음 단계로 남겨 두었습니다."
+        }
+      ]
+    },
+    {
       "id": "stm32-study",
       "name": "STM32 공동 스터디",
       "category": "MCU 펌웨어",
