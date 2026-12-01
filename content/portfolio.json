@@ -907,7 +907,9 @@
         },
         {
           "title": "시스템 구조",
-          "body": "ESP32_1 → floor1/room1/temp → Mosquitto → Node-RED(냉난방 판단) → floor1/room2/temp → ESP32_2\n\n• ESP32_1은 2초마다 {\"temp\", \"humi\", \"target\", \"mode\"} JSON을 발행하고, 버튼으로 모드를 바꾸면 기다리지 않고 바로 한 번 더 보냅니다.\n• Node-RED는 JSON을 받아 명령(HEAT / COOL / OFF)을 정하고, 대시보드의 게이지·차트·텍스트를 갱신합니다.\n• ESP32_2는 명령을 구독해 LED를 켭니다. \"HEAT:128\"처럼 세기를 붙이면 PWM 밝기로 반영합니다."
+          "body": "ESP32_1 → floor1/room1/temp → Mosquitto → Node-RED(냉난방 판단) → floor1/room2/temp → ESP32_2\n\n• ESP32_1은 2초마다 {\"temp\", \"humi\", \"target\", \"mode\"} JSON을 발행하고, 버튼으로 모드를 바꾸면 기다리지 않고 바로 한 번 더 보냅니다.\n• Node-RED는 JSON을 받아 명령(HEAT / COOL / OFF)을 정하고, 대시보드의 게이지·차트·텍스트를 갱신합니다.\n• ESP32_2는 명령을 구독해 LED를 켭니다. \"HEAT:128\"처럼 세기를 붙이면 PWM 밝기로 반영합니다.",
+          "image": "/images/others/smart-office/structure.webp",
+          "imageAlt": "스마트 오피스 자동 냉난방 시스템 구성도. 센서 노드 ESP32 #1이 2초마다 MQTT로 발행하고, 노트북의 Mosquitto 브로커와 Node-RED가 판단해 제어 노드 ESP32 #2의 초록(난방)·파랑(냉방) LED를 켜며, 웹 대시보드에 표시"
         },
         {
           "title": "내가 한 일",
