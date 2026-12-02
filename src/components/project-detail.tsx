@@ -31,12 +31,12 @@ function ProjectMark({ project }: { project: Project }) {
 
 export const sectionId = (project: Pick<Project, "id">, index: number) => `${project.id}-section-${index + 1}`;
 
-function Figure({ image, alt }: { image?: string; alt?: string }) {
+function Figure({ image, alt, className }: { image?: string; alt?: string; className?: string }) {
   if (!image) return null;
   const media = /\.(mp4|webm)$/i.test(image)
     ? <video src={sitePath(image)} aria-label={alt || ""} controls muted loop playsInline preload="metadata" />
     : <img src={sitePath(image)} alt={alt || ""} loading="lazy" />;
-  return <figure className="detail-figure">{media}<figcaption>{alt}</figcaption></figure>;
+  return <figure className={className ? `detail-figure ${className}` : "detail-figure"}>{media}<figcaption>{alt}</figcaption></figure>;
 }
 
 export function ProjectSections({ project }: { project: Pick<Project, "id" | "sections"> }) {
@@ -98,7 +98,7 @@ export function ProjectDetail({ project, index, projects, onNavigate, metadata }
             {project.sections.map((section, i) => <button key={i} type="button" aria-current={at === i ? "location" : undefined} onClick={() => go(i)}><span className="num">{String(i + 1).padStart(2, "0")}</span><b>{section.title}</b></button>)}
           </nav>{back}
         </aside>
-        <article className="detail-copy"><p className="detail-intro">{project.summary}</p>{metadata}<ProjectSections project={project} /></article>
+        <article className="detail-copy"><Figure image={project.video} alt={project.videoAlt} className="detail-lead-media" /><p className="detail-intro">{project.summary}</p>{metadata}<ProjectSections project={project} /></article>
       </div></div>
     </div>
     <footer className="detail-footer"><div className="detail-adjacent">

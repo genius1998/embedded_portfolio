@@ -52,7 +52,7 @@ export function validatePortfolio(data) {
   }
   const ids = new Set();
   list(data.projects, "projects", (p, at) => {
-    if (!obj(p, at, ["id", "name", "category", "period", "role", "title", "accent", "summary", "stack", "links", "image", "imageAlt", "art", "artLabels", "sections"])) return;
+    if (!obj(p, at, ["id", "name", "category", "period", "role", "title", "accent", "summary", "stack", "links", "image", "imageAlt", "art", "artLabels", "sections"].concat(Object.keys(p || {}).filter((f) => ["video", "videoAlt"].includes(f))))) return;
     for (const key of ["id", "name", "category", "period", "role", "title", "summary"]) str(p[key], `${at}.${key}`);
     for (const key of ["accent", "image", "imageAlt"]) str(p[key], `${at}.${key}`, true);
     if (typeof p.id !== "string" || !/^[a-z][a-z0-9-]*$/.test(p.id)) fail(`${at}.id`, "영문 소문자로 시작하고 영문 소문자·숫자·하이픈만 사용하세요.");
@@ -64,6 +64,8 @@ export function validatePortfolio(data) {
     if (Array.isArray(p.artLabels) && p.artLabels.length !== 3) fail(`${at}.artLabels`, "라벨을 정확히 3개 입력하세요.");
     if (p.image && !isLocalImage(p.image)) fail(`${at}.image`, "/images/example.png처럼 public/images 안의 파일 경로를 쓰세요.");
     if (p.image && (typeof p.imageAlt !== "string" || !p.imageAlt.trim())) fail(`${at}.imageAlt`, "이미지 내용을 설명해 주세요.");
+    if ("video" in p && (typeof p.video !== "string" || !isLocalImage(p.video))) fail(`${at}.video`, "/images/example.webp처럼 public/images 안의 파일 경로를 쓰세요.");
+    if (p.video && (typeof p.videoAlt !== "string" || !p.videoAlt.trim())) fail(`${at}.videoAlt`, "영상 내용을 설명해 주세요.");
     list(p.stack, `${at}.stack`, (item, key) => str(item, key)); links(p.links, `${at}.links`);
     const sectionCheck = (allowed) => (section, key) => {
       if (!object(section)) { fail(key, "객체 형식이어야 합니다."); return; }

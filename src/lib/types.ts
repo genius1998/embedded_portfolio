@@ -7,6 +7,7 @@ export type Project = {
   title: string; accent: string; summary: string; stack: string[]; links: PublicLink[];
   image: string; imageAlt: string; art: "orbit" | "layers" | "flow" | "nand" | "signal" | "quantization" | "none";
   artLabels: string[]; sections: Section[];
+  video?: string; videoAlt?: string;
 };
 export type SubProject = {
   id: string; name: string; category: string; period: string; summary: string;

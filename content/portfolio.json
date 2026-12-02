@@ -117,6 +117,8 @@
       ],
       "image": "/images/balance-bot/demo.webp",
       "imageAlt": "각도 PID로 스스로 균형을 잡고 서 있는 2륜 밸런싱 로봇 (실제 시연 12.6초)",
+      "video": "/images/balance-bot/demo.webp",
+      "videoAlt": "실제 시연 영상 (12.6초): 각도 PID만으로 스스로 균형을 잡고 서 있는 2륜 밸런싱 로봇",
       "art": "none",
       "artLabels": [
         "MPU6050 · 상보필터",
@@ -158,9 +160,9 @@
         },
         {
           "title": "결과",
-          "body": "각도 PID로 자가균형하는 실제 시연 영상(12.6초)입니다.",
-          "image": "/images/balance-bot/demo.webp",
-          "imageAlt": "2륜 밸런싱 로봇이 스스로 균형을 잡고 서 있는 시연 영상 (12.6초)"
+          "body": "각도 PID만으로 두 바퀴 위에서 스스로 균형을 잡고 서 있습니다. 시연 영상은 상세 설명 맨 위에 있습니다.",
+          "image": "/images/balance-bot/balancing.webp",
+          "imageAlt": "두 바퀴로 스스로 균형을 잡고 서 있는 밸런싱 로봇 (시연 영상의 한 장면)"
         },
         {
           "title": "한계와 다음 단계",
