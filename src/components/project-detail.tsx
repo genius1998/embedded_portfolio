@@ -98,7 +98,7 @@ export function ProjectDetail({ project, index, projects, onNavigate, metadata }
             {project.sections.map((section, i) => <button key={i} type="button" aria-current={at === i ? "location" : undefined} onClick={() => go(i)}><span className="num">{String(i + 1).padStart(2, "0")}</span><b>{section.title}</b></button>)}
           </nav>{back}
         </aside>
-        <article className="detail-copy"><Figure image={project.video} alt={project.videoAlt} className="detail-lead-media" /><p className="detail-intro">{project.summary}</p>{metadata}<ProjectSections project={project} /></article>
+        <article className="detail-copy"><p className="detail-intro">{project.summary}</p><Figure image={project.video} alt={project.videoAlt} className="detail-lead-media" />{metadata}<ProjectSections project={project} /></article>
       </div></div>
     </div>
     <footer className="detail-footer"><div className="detail-adjacent">
