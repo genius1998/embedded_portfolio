@@ -922,8 +922,8 @@
           "url": "https://github.com/genius1998/air-mouse"
         }
       ],
-      "image": "/images/others/air-mouse/thumb.webp",
-      "imageAlt": "브레드보드의 버튼을 누르며 노트북 화면에서 드래그 선택을 하는 에어 마우스",
+      "image": "/images/others/air-mouse/thumb-v2.webp",
+      "imageAlt": "보드를 기울이면 PC 커서가 움직인다. 기울기 감지 → I2C·UART로 센서값 전송 → 커서 이동·클릭. STM32 HAL, MPU6050, I2C, UART, Win32 API",
       "sections": [
         {
           "title": "동작 결과",
