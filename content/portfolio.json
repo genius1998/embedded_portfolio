@@ -1,7 +1,7 @@
 {
   "site": {
     "title": "임베디드 개발자 포트폴리오",
-    "description": "STM32 2륜 밸런싱 로봇, Jetson Nano 콘 회피 자율주행·큐브 분리수거, C로 만든 가상 SSD Test Shell, 리눅스 시그널 기반 펌웨어 제어 시스템을 정리한 임베디드 개발자 포트폴리오입니다.",
+    "description": "STM32 2륜 밸런싱 로봇, Jetson Nano 콘 회피 자율주행·큐브 분리수거, Raspberry Pi 5 GPIO 커널 드라이버, 리눅스 시그널 기반 펌웨어 제어 시스템을 정리한 임베디드 개발자 포트폴리오입니다.",
     "example": false
   },
   "profile": {
@@ -327,111 +327,135 @@
       ]
     },
     {
-      "id": "virtual-ssd-test-shell",
-      "name": "가상 SSD Test Shell",
-      "category": "임베디드 C언어",
-      "period": "2026.10 – 2026.11",
-      "role": "설계, 구현, 테스트 (ftl.c·nand.c는 AI와 협업)",
-      "title": "NAND에 쓴 값이 그대로\n읽히는지 검증하는 셸",
-      "accent": "검증",
-      "summary": "Linux nandsim으로 만든 가상 NAND 위에서 동작하는 가상 SSD를 C로 만들고, LBA 단위 읽기·쓰기를 명령으로 내려 자동으로 PASS/FAIL을 판정하는 Test Shell을 함께 만들었습니다. NAND는 덮어쓸 수 없어서, LBA를 NAND의 실제 위치로 바꿔 주는 페이지 매핑 FTL을 넣었습니다.",
+      "id": "rpi5-gpio-driver",
+      "name": "Raspberry Pi 5 GPIO 드라이버와 버튼 LED 밝기 스위치",
+      "category": "리눅스 커널 프로그래밍",
+      "period": "2026.11",
+      "role": "설계, 구현, 테스트 (개인)",
+      "title": "커널 모듈을 직접 만들어\n외부 장치를 제어하는 드라이버",
+      "accent": "커널 모듈",
+      "summary": "회사가 자체 제작한 장치를 붙인다는 가정으로, 기존 라이브러리 없이 앱과 커널 드라이버 사이의 약속(ioctl 번호, 구조체)을 직접 정의하고 양쪽을 구현했습니다. 라즈베리파이 5의 RP1 GPIO 레지스터를 ioremap으로 직접 제어하는 드라이버, 미들웨어 API, 버튼 하나로 LED를 켜고 밝기를 바꾸는 스위치 앱까지 만들었고, 실제 보드에서 자동 점검 23개 항목이 모두 통과했습니다.",
       "stack": [
         "C",
-        "Linux MTD (nandsim)",
+        "Linux Kernel Module",
+        "Character Device",
         "ioctl",
-        "Ubuntu VM",
-        "셸 스크립트 테스트"
+        "ioremap",
+        "hrtimer",
+        "Raspberry Pi 5 (RP1)",
+        "Makefile (kbuild)"
       ],
-      "links": [
-        {
-          "label": "GitHub 저장소",
-          "url": "https://github.com/genius1998/virtual-ssd-test-shell"
-        },
-        {
-          "label": "nandsim·FTL 코드",
-          "url": "https://github.com/genius1998/virtual-ssd-test-shell/tree/feature/nandsim-ftl"
-        }
-      ],
-      "image": "",
-      "imageAlt": "",
-      "art": "nand",
+      "links": [],
+      "image": "/images/others/rpi5-gpio/thumb-kernel.webp",
+      "imageAlt": "리눅스 커널 모듈로 외부 장치 제어. 사용자 앱 → 커널 드라이버 → 라즈베리파이 5에 연결한 버튼·LED",
+      "art": "none",
       "artLabels": [
-        "write LBA 0~99",
-        "read · compare",
-        "PASS"
+        "ioctl · 직접 정의한 인터페이스",
+        "ioremap · RP1 GPIO 레지스터",
+        "api_test 23/23 PASS"
       ],
       "sections": [
         {
           "title": "프로젝트 배경",
-          "body": "SSAFY 임베디드 C언어 과정의 SSD Test Shell 과제입니다.\n\nSSD에서 호스트(PC)는 'LBA 3번에 이 값을 써라', 'LBA 3번을 읽어라'처럼 논리 주소(LBA, Logical Block Address)로만 요청합니다. 논리 주소를 NAND의 물리 위치로 바꾸고 실제로 읽고 쓰는 일은 SSD 내부의 컨트롤러와 펌웨어(FTL)가 맡습니다.\n\n이 과정에서 read/write 결과가 틀어질 수 있는 원인은 크게 세 가지입니다.\n\n• NAND의 물리적 한계: 셀은 쓰고 지우기(P/E cycle)를 반복할수록 닳고, 시간이 지나면 전하가 빠지며(retention), 이웃 셀을 반복해서 읽는 것만으로도 영향을 받습니다(read disturb).\n• 덮어쓰기가 안 되는 구조: NAND는 지운 뒤에만 쓸 수 있고 지우는 단위(블록)가 쓰는 단위(페이지)보다 큽니다. 그래서 펌웨어가 매핑, 가비지 컬렉션, 웨어 레벨링을 관리해야 하고, 여기에 버그가 있으면 다른 데이터나 예전 데이터가 읽힙니다.\n• 경계 조건과 예외 상황: 범위 밖 LBA, 형식이 틀린 요청, 쓰는 도중의 전원 차단 등을 제대로 처리하지 못하면 데이터가 깨집니다.\n\n펌웨어가 바뀔 때마다 '쓴 값이 그대로 읽히는지'를 전체 영역과 경계 조건까지 다시 확인해야 하고, 이 반복 작업을 자동화하는 것이 테스트 셸과 테스트 시나리오의 역할입니다. 이 프로젝트는 그 흐름을 작은 규모로 구현했습니다. 호스트 쪽(명령을 내리고 결과를 비교하는 Test Shell)과, 그 아래에서 LBA를 NAND에 저장하는 쪽(가상 SSD와 FTL)을 함께 만들었습니다.",
-          "image": "/images/ssd/error-points.webp",
-          "imageAlt": "실제 SSD의 데이터 흐름과 오류가 생길 수 있는 지점 (개념도)",
+          "body": "회사에서는 자체 제작한 외부 장치를 보드에 붙여 인식하고 제어하는 경우가 많습니다. 이 상황을 라즈베리파이 5에서 재현하기 위해, 공식 GPIO 드라이버(pinctrl-rp1)를 쓰지 않고 RP1 GPIO 레지스터를 직접 제어하는 드라이버를 만들었습니다. SSAFY 임베디드 리눅스 커널 과정(3일)에서 배운 드라이버 실습을 바탕으로 한 개인 프로젝트이고, 왜 이런 구조가 필요한지는 다음 장에 정리했습니다.",
+          "image": "/images/others/rpi5-gpio/layer-compare.webp",
+          "imageAlt": "하드웨어 제어 계층 비교. 라즈베리파이 5는 앱, 미들웨어 API, 시스템 콜 경계(ioctl, 메모리 보호), 디바이스 드라이버(.ko), ioremap, RP1 GPIO 핀 순서로 내려가고, STM32는 펌웨어가 HAL이나 레지스터로 GPIO 핀을 바로 제어한다. 둘 다 데이터시트의 레지스터를 직접 제어한다는 원리는 같다."
+        },
+        {
+          "title": "왜 커널을 빌드하는가?",
+          "body": "\"레지스터는 앱에서 바로 쓰면 되지 않을까?\"라는 질문에서 출발해, 하드웨어 제어에 왜 커널 안의 드라이버가 필요하고, 그 드라이버를 넣기 위해 왜 커널을 빌드해야 하는지 순서대로 정리했습니다.",
           "subsections": [
             {
-              "title": "nandsim이란?",
-              "body": "저장 매체로는 실제 NAND 칩 대신 nandsim을 사용했습니다.\n\nnandsim은 Linux 커널에 들어 있는 NAND 플래시 시뮬레이터 모듈입니다. modprobe nandsim으로 올리면 커널이 메모리에 가상 NAND 칩을 만들고, 이 칩이 /dev/mtd0이라는 장치로 보입니다. 실제 칩처럼 페이지 단위로 쓰고, 블록 단위로만 지울 수 있으며, 불량 블록도 표시할 수 있습니다. 그래서 보드나 칩 없이 PC(가상 머신)만으로 NAND 위에서 동작하는 펌웨어 로직을 시험할 수 있습니다. 이 프로젝트에서는 256MiB(블록 2048개 × 128KiB, 페이지 2KiB) 크기로 만들어 사용했습니다.",
-              "image": "/images/ssd/nandsim-vs-nand.webp",
-              "imageAlt": "실제 NAND 플래시와 nandsim 비교: 같은 점(페이지 단위 쓰기, 블록 단위 지우기, 덮어쓰기 불가), 오류 주입 파라미터, 다른 점(마모·타이밍·전원 OFF)"
+              "title": "커널이라는 장벽",
+              "body": "MCU(STM32)에서는 펌웨어가 레지스터를 바로 씁니다. 리눅스는 메모리 공간과 CPU 권한을 사용자 공간(앱, ARM64 EL0)과 커널 공간(커널·드라이버, EL1)으로 나눠, 앱 하나의 오류가 시스템 전체를 멈추지 않도록 보호합니다. root 권한으로 /dev/mem을 매핑하면 앱에서도 레지스터를 건드릴 수는 있지만, 그러면 이 보호가 깨지고 인터럽트 처리나 여러 프로그램의 동시 접근을 관리할 수 없습니다. 그래서 하드웨어 제어는 커널 안의 디바이스 드라이버가 맡고, 앱은 시스템 콜로 요청만 합니다.",
+              "image": "/images/others/rpi5-gpio/space-table.webp",
+              "imageAlt": "User Space와 Kernel Space 비교표. 실행되는 것, CPU 권한(EL0/EL1), 하드웨어 접근, 메모리, 오류가 났을 때, 쓸 수 있는 함수(printf·malloc / pr_info·kmalloc)"
+            },
+            {
+              "title": "드라이버를 커널에 넣는 방법",
+              "body": "드라이버는 커널 이미지에 처음부터 내장하거나, 모듈(.ko) 파일로 만들어 실행 중인 커널에 적재(insmod)할 수 있습니다. 이 프로젝트에서는 재부팅 없이 넣고 뺄 수 있는(insmod / rmmod) 모듈로 적재했습니다. 그리고 gpiozero, libgpiod 같은 기존 라이브러리는 표준 GPIO 드라이버의 장치 파일과 약속에 맞춰져 있어 자체 드라이버와는 대화할 수 없으므로, ioctl 번호와 주고받을 구조체를 직접 정의하고 앱과 드라이버 양쪽을 구현했습니다."
+            },
+            {
+              "title": "그래서 커널 빌드가 필요하다",
+              "body": "모듈은 따로 실행되는 프로그램이 아니라 실행 중인 커널 안에 끼워 넣는 코드라서, 그 커널과 버전 정보와 구조체 배치가 맞아야 적재됩니다(다르면 insmod가 Invalid module format으로 거부합니다). 그래서 그 커널의 빌드 환경(헤더, .config, 심볼 정보, fixdep·modpost 같은 빌드 도구)을 갖추기 위해 커널을 빌드했습니다. 즉 커널 빌드는 드라이버에 맞게 커널을 바꾸는 일이 아니라, 지금 커널에 맞는 .ko를 만들 수 있는 환경을 준비하는 일입니다."
+            },
+            {
+              "title": "전체 시스템 구조",
+              "body": "앱이 /dev/ssafy_gpio를 열고 ioctl(fd, 명령, &구조체)를 부르면 시스템 콜로 커널에 들어갑니다. 커널(VFS)은 드라이버가 등록해 둔 함수 목록표인 file_operations(fops)를 보고 드라이버의 ioctl 함수를 호출합니다. 드라이버는 앱이 넘긴 구조체를 copy_from_user()로 가져와 ioremap한 레지스터를 제어하고, 결과는 copy_to_user()로 돌려줍니다. 앱과 드라이버 사이를 오가는 것은 직접 정의한 ioctl 구조체이고, fops는 그 요청을 어느 함수로 보낼지 정하는 표입니다.",
+              "image": "/images/others/rpi5-gpio/system-flow.webp",
+              "imageAlt": "앱 요청이 레지스터까지 가는 길. 사용자 공간의 스위치 앱, GPIO 미들웨어 API, ioctl 호출과 직접 정의한 ioctl 구조체가 시스템 콜 경계를 넘어 커널 공간의 장치 파일 /dev/ssafy_gpio, VFS, fops 함수 목록표(.unlocked_ioctl)를 거쳐 드라이버 ioctl 함수로 가고, copy_from_user와 copy_to_user로 구조체를 주고받으며, ioremap된 레지스터를 통해 RP1 GPIO20 LED와 GPIO2 버튼을 제어한다"
             }
           ]
         },
         {
           "title": "구현 범위",
-          "body": "구현한 것\n• 가상 NAND: nandsim(/dev/mtd0, 256MiB, 블록 128KiB, 페이지 2KiB) 중 블록 0~7 사용\n• NAND 접근 계층(nand.c): 페이지 읽기·쓰기, 블록 지우기, 불량 블록 확인·표시\n• 페이지 매핑 FTL(ftl.c): LBA → NAND 위치 번역표(L2P), 무효 페이지 추적, GC, 웨어 레벨링, 불량 블록 처리, CRC 무결성 검사\n• 가상 SSD(ssd.c): W / R 명령 처리와 종료 코드, 통계(S)·포맷(F)\n• Test Shell: 명령 입력, 파싱, 외부 프로세스 실행\n• Test Shell과 가상 SSD 양쪽의 입력 검증\n• 자동 검증 시나리오 testapp1, testapp2, testapp3\n\n구현하지 않은 것\n• 실제 SSD 하드웨어 제어 (PC 프로그램으로 펌웨어 동작을 흉내 냄)\n• 속도 측정 (nandsim에는 속도 모델이 없음)\n• 전원 차단 재현, 읽기 방해·데이터 보존 관리\n\n실제 SSD에서 LBA 하나는 보통 512바이트나 4KiB 섹터를 가리킵니다. 이 프로젝트에서는 LBA 0~99에 32비트 값 하나(0x + 16진수 8자리 텍스트)씩만 저장하도록 단순화했습니다."
+          "body": "• 커널 드라이버(.ko): RP1 GPIO 레지스터 직접 제어, /dev/ssafy_gpio 장치 파일\n• 인터페이스: ioctl 명령 6개(pinMode, write, read, pwm, diag, clear fault)와 앱·커널이 함께 쓰는 요청·진단 구조체\n• 미들웨어 API: 비트 연산 없이 쓰는 GPIO 함수, 에러코드, 버튼 디바운스\n• 스위치 앱: 짧게 누름 ON/OFF, 길게 누름 밝기 단계, 버튼 고착 감지\n• 자동 점검 프로그램(api_test)\n• 범위 밖: device tree 연동, 하드웨어 PWM, 리눅스 표준 GPIO 서브시스템 연동"
         },
         {
           "title": "구조",
-          "body": "역할을 네 층으로 나눴습니다. 실제 SSD에 대응시키면 Test Shell이 호스트, ssd와 FTL이 펌웨어, nandsim이 NAND 칩입니다.\n\n• Test Shell (호스트): 사용자 명령을 받아 검증한 뒤 ssd를 실행하고, 종료 코드와 result.txt로 결과를 받습니다.\n• ssd (명령 처리): 한 번 실행에 명령 하나(W 또는 R)를 처리합니다.\n• ftl.c (FTL): 'LBA 3은 지금 블록 5 페이지 12에 있다'는 번역표를 관리하고, GC·웨어 레벨링·불량 블록을 처리합니다.\n• nand.c (NAND 접근 계층): pread/pwrite와 ioctl(MEMERASE, MEMGETBADBLOCK, MEMSETBADBLOCK)로 nandsim을 읽고, 쓰고, 지웁니다.\n\nTest Shell 명령은 write, read, fullwrite, fullread, testapp1~3, stats, help, exit입니다.",
-          "image": "/images/ssd-ftl/arch.webp",
-          "imageAlt": "TestShell → ssd → FTL → NAND 접근 계층 → nandsim(/dev/mtd0)으로 이어지는 구조와 nandsim 설정, 블록 배치"
-        },
-        {
-          "title": "내가 한 일",
-          "body": "• 전체 구조 설계: Test Shell / ssd / FTL / NAND 접근 계층으로 역할 분리, 무엇을 지표로 볼지(무결성, WAF, 블록별 지우기 횟수) 결정\n• Test Shell 구현: 명령 반복 입력, ssd 실행, 종료 코드로 성공 판단\n• 셸과 ssd 양쪽의 입력 검증\n• 자동 테스트 testapp1(전체 쓰기 후 100칸 비교), testapp2(LBA 0~5에 30회 쓰기 후 덮어쓰기, 마지막 값 비교)\n• Ubuntu VM에 nandsim을 구성하고 빌드·회귀 테스트·측정, 불량 블록을 일부러 넣어 동작 확인\n\nftl.c와 nand.c, testapp3는 AI(Claude)와 협업해 작성했습니다. 제가 정한 요구사항에 맞춰 AI가 구현하고, 저는 nandsim 위에서 실행해 결과를 확인했습니다."
+          "body": "스위치 앱 → GPIO 미들웨어 API → ioctl 인터페이스(/dev/ssafy_gpio) → 자체 커널 드라이버(.ko) → ioremap → RP1 GPIO 레지스터 순서로 내려갑니다. 앱은 레지스터를 모르고 API만 부르며, 비트 연산은 모두 드라이버 안에 있습니다. 회로는 GPIO20에 LED(220Ω), GPIO2에 풀업(10kΩ) 버튼입니다.",
+          "image": "/images/others/rpi5-gpio/structure.webp",
+          "imageAlt": "자체 장치용 드라이버 구조. 사용자 공간의 스위치 앱과 GPIO 미들웨어 API, ioctl 인터페이스(명령 6개, 공용 구조체, /dev/ssafy_gpio), 커널 공간의 자체 커널 드라이버(.ko), ioremap, 하드웨어의 RP1 GPIO 레지스터(GPIO20_CTRL 0x1f000d00a4)와 GPIO2 버튼, GPIO20 LED. gpiozero/libgpiod와 공식 드라이버 pinctrl-rp1 경로는 사용하지 않음"
         },
         {
           "title": "핵심 구현",
-          "body": "데이터를 지키고 잘못된 입력을 막는 부분을 정리했습니다.",
+          "body": "앱의 요청이 레지스터까지 내려가는 순서대로 정리했습니다.",
           "subsections": [
             {
-              "title": "덮어쓸 수 없는 NAND에 쓰기 (FTL)",
-              "body": "NAND는 이미 쓴 페이지에 다시 쓸 수 없고, 지우기는 페이지 64개짜리 블록 단위입니다. LBA를 같은 자리에 덮어쓰려면 블록 전체를 지워야 하고, 그러면 한 블록만 닳고 지우는 도중 꺼지면 다른 LBA까지 잃습니다.\n\n그래서 FTL은 덮어쓰지 않고 빈 페이지에 새로 쓴 뒤 번역표를 고치고, 옛 페이지는 무효로 표시합니다.\n• GC: 빈 블록이 모자라면 무효 페이지가 많은 블록에서 살아 있는 페이지만 옮기고 지웁니다. 옮긴 뒤에만 지우므로 중간에 끊겨도 데이터가 남습니다.\n• 웨어 레벨링: 덜 지운 블록부터 써서 고르게 닳게 합니다.\n• 불량 블록: 처음부터 불량인 블록은 건너뛰고, 지우기나 쓰기에 실패한 블록은 데이터를 옮긴 뒤 불량으로 표시합니다.\n• 번역표 복원: ssd는 명령마다 새로 실행되어 표를 기억할 수 없습니다. 그래서 페이지마다 'LBA 몇 번, 몇 번째 쓰기'를 함께 적고, 실행할 때마다 NAND를 훑어 표를 다시 만듭니다."
+              "title": "인터페이스 정의",
+              "body": "_IOW, _IOR, _IOWR 매크로로 명령 번호를 만들고, 앱과 커널이 같은 헤더를 써서 구조체 모양이 어긋나지 않게 했습니다. 앱이 넘긴 포인터는 그 앱의 가상 주소라 커널이 바로 읽지 않고, copy_from_user()와 copy_to_user()로 주소 범위를 검사한 뒤 복사해 주고받으며, 모르는 명령이나 잘못된 값은 오류로 돌려줍니다."
             },
             {
-              "title": "셸과 SSD 양쪽에서 입력 검증",
-              "body": "Test Shell에서 걸러도, ssd는 셸 없이 단독으로 실행할 수 있는 프로그램입니다. 그래서 ssd도 받은 인자를 처음부터 다시 검증하고, 틀리면 INVALID COMMAND를 출력한 뒤 종료 코드 1을 돌려줍니다. 셸은 이 종료 코드로 실패를 알아챕니다.\n\n규칙은 두 곳이 같습니다. LBA는 숫자 2자리 이내의 0~99, 값은 정확히 10자인 0x + 대문자 HEX 8자리입니다. 그래서 read 100(3자리), write 3 0x123(길이 부족), write 3 0xabcdffff(소문자)는 모두 거부됩니다.",
-              "image": "/images/ssd/vm-validation.webp",
-              "imageAlt": "nandsim 환경의 Test Shell에서 잘못된 LBA·값·명령이 모두 INVALID COMMAND로 거부되는 실행 결과"
+              "title": "레지스터 직접 제어",
+              "body": "RP1 주변장치 물리 주소(0x1f00000000)를 ioremap으로 매핑하고 io_bank0·pads_bank0 오프셋으로 접근합니다. 출력은 GPIO20_CTRL(0x1f000d00a4)의 FUNCSEL·OEOVER·OUTOVER(13:12, 0x3 HIGH / 0x2 LOW) 비트로, 입력은 PAD의 IE 비트를 켜고 GPIOn_STATUS의 23번 비트로 읽습니다. device_create()로 insmod 때 /dev/ssafy_gpio가 생기게 했습니다."
             },
             {
-              "title": "너무 긴 입력 처리",
-              "body": "명령은 fgets()로 최대 255글자까지 받습니다. 그보다 길면 남은 글자가 입력 버퍼에 남아 다음 fgets()에서 다른 명령처럼 읽힙니다.\n\n그래서 읽은 문자열에 줄바꿈이 없으면 입력이 잘린 것으로 보고, 줄 끝까지 getchar()로 남은 입력을 비운 뒤 그 명령을 거부했습니다. 공백으로 나눈 단어가 4개를 넘거나 명령별 인자 개수가 틀려도 거부합니다."
-            }
-          ]
-        },
-        {
-          "title": "어려웠던 문제와 해결 과정",
-          "body": "만들면서 가장 오래 고민한 두 가지를 정리했습니다.",
-          "subsections": [
-            {
-              "title": "값이 깨졌는데 오류 없이 0x00000000이 읽힘",
-              "body": "처음에는 페이지에 적는 정보(LBA, 쓰기 순번)와 값을 CRC 하나로 함께 검사했습니다. 무결성 테스트에서 저장된 값 1바이트를 일부러 바꿨더니, 읽기 오류가 나야 하는데 종료 코드 0과 함께 0x00000000이 읽혔습니다.\n\n원인은 번역표를 다시 만드는 단계였습니다. CRC가 틀린 페이지는 '어느 LBA인지 믿을 수 없는 페이지'로 보고 건너뛰었기 때문에, 그 LBA는 한 번도 쓰지 않은 것으로 처리됐습니다. 데이터가 깨진 것을 조용히 숨긴 셈입니다.\n\n그래서 CRC를 둘로 나눴습니다. LBA·순번을 지키는 CRC는 번역표를 만들 때, 값을 지키는 CRC는 읽을 때 검사합니다. 이제 값이 깨지면 번역표는 그대로 둔 채 읽기에서 DATA INTEGRITY ERROR로 실패하고, 테스트에도 이 경우를 넣었습니다."
+              "title": "hrtimer 소프트웨어 PWM",
+              "body": "100Hz(10ms 주기)로 ON/OFF 시간을 duty에 맞춰 다시 예약합니다. 0%와 100%는 PWM 없이 정적 출력으로 처리합니다."
             },
             {
-              "title": "명령 파싱 (strtok())",
-              "body": "처음에는 Python의 split()처럼 한 번에 리스트를 돌려받는 함수를 기대했지만, C의 strtok()은 호출할 때마다 토큰을 하나씩 돌려줍니다. 동작을 확인해 보니 다음과 같았습니다.\n\n• 첫 호출에는 원본 문자열을, 이후에는 NULL을 넘깁니다. 다음 시작 위치는 함수 안에 기억됩니다.\n• 새 문자열을 만들지 않고, 원본의 구분자 자리를 '\\0'으로 바꾼 뒤 각 토큰의 시작 주소를 돌려줍니다.\n\n그래서 NULL이 나올 때까지 반복하며 포인터를 char* 배열에 담고, 개수가 최대치를 넘으면 -1을 돌려 그 명령을 거부하도록 parseInput()을 만들었습니다."
+              "title": "동시 접근 보호",
+              "body": "ioctl과 PWM 타이머 콜백이 같은 GPIO 레지스터를 읽고 고쳐 쓰고, 여러 CPU 코어가 같은 드라이버 코드를 동시에 실행할 수 있어 레지스터 접근을 락으로 묶었습니다. 타이머 콜백은 인터럽트 문맥에서 돌아 잠들 수 있는 mutex를 쓸 수 없어서 spinlock(spin_lock_irqsave)을 썼습니다."
+            },
+            {
+              "title": "readback 진단",
+              "body": "출력 핀도 PAD IE를 켜서 실제 핀 레벨을 STATUS로 다시 읽고, 명령한 값과 다르면 고장으로 잠그고 출력을 끕니다. clear fault 명령으로 해제할 수 있습니다."
+            },
+            {
+              "title": "API와 에러코드",
+              "body": "헤더 핀 GPIO2~27만 허용하고, 장치를 열기 전 호출, 범위 밖 핀, INPUT 핀에 출력, 값 범위 오류, 출력 고장, PWM 채널 사용 중을 각각 구분된 에러코드로 돌려줍니다. 버튼은 API에서 30ms 디바운스를 합니다."
+            },
+            {
+              "title": "fail-safe",
+              "body": "앱이 강제 종료돼 장치 파일이 닫힐 때와 rmmod 때 모든 출력을 LOW로 내리고 타이머를 정리합니다."
+            },
+            {
+              "title": "커널에 맞춘 빌드",
+              "body": "과정에서 빌드해 둔 커널 트리(/lib/modules/$(uname -r)/build)를 kbuild Makefile로 써서 빌드했습니다. 커널 내부 API도 버전마다 바뀌어서, 6.4부터 인자가 하나로 줄어든 class_create()와 6.13부터 쓰는 hrtimer_setup()은 LINUX_VERSION_CODE로 버전에 따라 호출을 나눴습니다."
             }
           ]
         },
         {
           "title": "결과",
-          "body": "Ubuntu 22.04 VirtualBox VM(kernel 6.8)에서 nandsim(/dev/mtd0)을 저장 매체로 두고 확인했습니다.\n\n• write 3 0xAAAABBBB 후 read 3에서 같은 값 출력, fullwrite 0xABCDFFFF 후 read 50에서 같은 값 출력\n• testapp1 PASS, testapp2 PASS\n• read 100, write 3 0x123, write 3 0xabcdffff, hello 입력은 모두 INVALID COMMAND\n• 자동 테스트: test_ssd.sh 32/32 PASS, Test Shell 시나리오 출력이 기대값과 일치\n• testapp3 (무작위 덮어쓰기 2000회, 500회마다 100칸 전체 비교): 불일치 0, WAF 1.097 (호스트 쓰기 2000회에 NAND 쓰기 2195회), 블록별 지우기 횟수 11~12회\n• 불량 블록 3개를 일부러 넣은 경우(nandsim badblocks=2,5, weakblocks=3:2): 불일치 0, WAF 1.315. 쓸 수 있는 블록이 줄어 GC가 더 많이 옮겼습니다.\n\nnandsim에는 속도 모델이 없어 속도는 재지 않았습니다.",
-          "image": "/images/ssd/vm-normal.webp",
-          "imageAlt": "nandsim 환경에서 write/read, fullwrite, testapp1~3이 PASS하고 stats로 WAF·지우기 횟수를 확인한 실행 결과 (VM 실행 결과를 터미널 형태로 정리)"
+          "body": "실제 라즈베리파이 5에서 짧게 누르면 LED가 켜지고 꺼지고, 길게 누르면 밝기가 20 → 40 → 60 → 80 → 100%로 바뀌며, 5초 넘게 누르면 BUTTON_STUCK이 보고되고 손을 떼면 풀리는 것을 확인했습니다.",
+          "image": "/images/others/rpi5-gpio/demo-board.mp4",
+          "imageAlt": "브레드보드의 버튼을 짧게, 길게 눌러 LED가 켜지고 꺼지며 밝기가 바뀌는 실제 보드 영상",
+          "subsections": [
+            {
+              "title": "API 자동 점검 (api_test)",
+              "body": "실제 라즈베리파이 5에서 모듈을 올리고 api_test를 돌려 23개 항목이 모두 통과했습니다(23 passed, 0 failed).\n\n• 입력 검증: 장치를 열기 전 호출(-1), 범위 밖 핀 1·28(-2), INPUT 핀에 출력(-3), 잘못된 모드·레벨·duty 150(-4)을 각각 구분된 에러코드로 돌려줌\n• 정상 동작: HIGH/LOW 출력 뒤 핀 레벨을 다시 읽어 1/0 확인, PWM 50% 설정과 diag의 duty 50 확인, PWM 중 고장 없음, 버튼을 뗀 상태의 입력 1\n• 고장 주입(inject_fault): 출력이 고장(-5)으로 잡히고 LED가 실제로 꺼짐(읽은 값 0), 고장이 잠긴 상태로 유지, clearFault 뒤 다시 HIGH 출력으로 복구"
+            },
+            {
+              "title": "터미널 로그",
+              "body": "switch_app 출력입니다. [BTN]은 버튼 눌림과 뗌, [LED]는 출력 상태와 밝기, [DTC]는 고장 보고입니다.",
+              "image": "/images/others/rpi5-gpio/demo-terminal.mp4",
+              "imageAlt": "switch_app 터미널 로그 영상: short press 토글, long press 밝기 단계, BUTTON_STUCK 발생과 해제"
+            }
+          ]
         },
         {
           "title": "배운 점",
-          "body": "• C 문자열 처리의 동작 원리: 명령어 파싱에 strtok을 쓰면서 원본 문자열을 직접 바꾸고 내부 상태를 기억한다는 점을 이해했습니다. fgets 길이 초과 처리까지 다루며 입력을 다룰 때 경계 조건부터 확인하는 습관이 생겼습니다.\n• 검증 자동화: testapp1, testapp2처럼 쓰기, 덮어쓰기, 읽기 비교를 스크립트로 반복하며 사람이 확인하던 일을 PASS/FAIL로 판정하도록 만들었습니다. 불량 블록을 일부러 넣는 것처럼 예외 상황을 직접 재현해 보는 것도 검증의 일부라는 것을 배웠습니다.\n• SSD·NAND 도메인 이해: LBA 단위 읽기/쓰기, 컨트롤러와 FTL의 역할, NAND의 마모와 데이터 보존 문제를 공부하며 이 프로젝트가 실제 SSD의 어느 부분을 흉내 낸 것인지 구분할 수 있게 됐습니다.\n• FTL의 역할: LBA는 호스트가 부르는 주소이고, FTL은 그 주소를 NAND의 실제 위치로 바꿔 주는 번역표라는 것을 이해했습니다. 덮어쓰기가 안 된다는 NAND의 규칙 하나 때문에 GC, 웨어 레벨링, 불량 블록 처리가 줄줄이 필요해진다는 것도 직접 확인했습니다."
+          "body": "드라이버를 만든다는 것은 레지스터를 움직이는 코드만이 아니라, 앱이 그 드라이버를 쓰는 약속(ioctl 번호, 구조체, 에러코드)까지 설계하는 일이라는 것을 알게 됐습니다. 계층을 나누니 비트 연산은 드라이버, 검증과 디바운스는 API, 동작 판단은 앱으로 책임이 분명해졌습니다. 커널 안에서는 기다리지 않고 타이머로 나중에 실행해야 한다는 것도 직접 확인했습니다.\n\n한계도 있습니다. readback은 핀 레벨을 읽기 때문에 단락은 잡지만 LED 선이 빠진 단선은 못 잡습니다. 레지스터를 직접 건드려 공식 pinctrl과 소유권이 겹칠 수 있어, 실제 제품이라면 device tree와 표준 GPIO/PWM 서브시스템 위에 올려야 합니다. 소프트웨어 PWM이라 지터가 있습니다."
         }
       ]
     },
@@ -621,126 +645,102 @@
       ]
     },
     {
-      "id": "rpi5-gpio-driver",
-      "name": "Raspberry Pi 5 GPIO 드라이버와 버튼 LED 밝기 스위치",
-      "category": "리눅스 커널 프로그래밍",
-      "period": "2026.11",
-      "summary": "회사가 자체 제작한 장치를 붙인다는 가정으로, 기존 라이브러리 없이 앱과 커널 드라이버 사이의 약속(ioctl 번호, 구조체)을 직접 정의하고 양쪽을 구현했습니다. 라즈베리파이 5의 RP1 GPIO 레지스터를 ioremap으로 직접 제어하는 드라이버, 미들웨어 API, 버튼 하나로 LED를 켜고 밝기를 바꾸는 스위치 앱까지 만들었고, 실제 보드에서 자동 점검 23개 항목이 모두 통과했습니다.",
+      "id": "virtual-ssd-test-shell",
+      "name": "가상 SSD Test Shell",
+      "category": "임베디드 C언어",
+      "period": "2026.10 – 2026.11",
+      "summary": "Linux nandsim으로 만든 가상 NAND 위에서 동작하는 가상 SSD를 C로 만들고, LBA 단위 읽기·쓰기를 명령으로 내려 자동으로 PASS/FAIL을 판정하는 Test Shell을 함께 만들었습니다. NAND는 덮어쓸 수 없어서, LBA를 NAND의 실제 위치로 바꿔 주는 페이지 매핑 FTL을 넣었습니다.",
       "stack": [
         "C",
-        "Linux Kernel Module",
-        "Character Device",
+        "Linux MTD (nandsim)",
         "ioctl",
-        "ioremap",
-        "hrtimer",
-        "Raspberry Pi 5 (RP1)",
-        "Makefile (kbuild)"
+        "Ubuntu VM",
+        "셸 스크립트 테스트"
       ],
-      "links": [],
-      "image": "/images/others/rpi5-gpio/thumb.webp",
-      "imageAlt": "공식 드라이버 없이 레지스터부터 직접. 공식 경로(gpiozero/libgpiod → pinctrl-rp1)와 직접 만든 경로(스위치 앱 → GPIO 미들웨어 API → 자체 커널 드라이버 → ioremap → RP1 GPIO 레지스터) 비교, GPIO20_CTRL의 OUTOVER 13:12 비트, 버튼과 밝기가 바뀌는 LED",
+      "links": [
+        {
+          "label": "GitHub 저장소",
+          "url": "https://github.com/genius1998/virtual-ssd-test-shell"
+        },
+        {
+          "label": "nandsim·FTL 코드",
+          "url": "https://github.com/genius1998/virtual-ssd-test-shell/tree/feature/nandsim-ftl"
+        }
+      ],
+      "image": "/images/others/ssd/thumb.webp",
+      "imageAlt": "TestShell → ssd → FTL → NAND 접근 계층 → nandsim(/dev/mtd0) 구조",
       "sections": [
         {
           "title": "프로젝트 배경",
-          "body": "회사에서는 자체 제작한 외부 장치를 보드에 붙여 인식하고 제어하는 경우가 많습니다. 이 상황을 라즈베리파이 5에서 재현하기 위해, 공식 GPIO 드라이버(pinctrl-rp1)를 쓰지 않고 RP1 GPIO 레지스터를 직접 제어하는 드라이버를 만들었습니다. SSAFY 임베디드 리눅스 커널 과정(3일)에서 배운 드라이버 실습을 바탕으로 한 개인 프로젝트이고, 왜 이런 구조가 필요한지는 다음 장에 정리했습니다.",
-          "image": "/images/others/rpi5-gpio/layer-compare.webp",
-          "imageAlt": "하드웨어 제어 계층 비교. 라즈베리파이 5는 앱, 미들웨어 API, 시스템 콜 경계(ioctl, 메모리 보호), 디바이스 드라이버(.ko), ioremap, RP1 GPIO 핀 순서로 내려가고, STM32는 펌웨어가 HAL이나 레지스터로 GPIO 핀을 바로 제어한다. 둘 다 데이터시트의 레지스터를 직접 제어한다는 원리는 같다."
-        },
-        {
-          "title": "왜 커널을 빌드하는가?",
-          "body": "\"레지스터는 앱에서 바로 쓰면 되지 않을까?\"라는 질문에서 출발해, 하드웨어 제어에 왜 커널 안의 드라이버가 필요하고, 그 드라이버를 넣기 위해 왜 커널을 빌드해야 하는지 순서대로 정리했습니다.",
+          "body": "SSAFY 임베디드 C언어 과정의 SSD Test Shell 과제입니다.\n\nSSD에서 호스트(PC)는 'LBA 3번에 이 값을 써라', 'LBA 3번을 읽어라'처럼 논리 주소(LBA, Logical Block Address)로만 요청합니다. 논리 주소를 NAND의 물리 위치로 바꾸고 실제로 읽고 쓰는 일은 SSD 내부의 컨트롤러와 펌웨어(FTL)가 맡습니다.\n\n이 과정에서 read/write 결과가 틀어질 수 있는 원인은 크게 세 가지입니다.\n\n• NAND의 물리적 한계: 셀은 쓰고 지우기(P/E cycle)를 반복할수록 닳고, 시간이 지나면 전하가 빠지며(retention), 이웃 셀을 반복해서 읽는 것만으로도 영향을 받습니다(read disturb).\n• 덮어쓰기가 안 되는 구조: NAND는 지운 뒤에만 쓸 수 있고 지우는 단위(블록)가 쓰는 단위(페이지)보다 큽니다. 그래서 펌웨어가 매핑, 가비지 컬렉션, 웨어 레벨링을 관리해야 하고, 여기에 버그가 있으면 다른 데이터나 예전 데이터가 읽힙니다.\n• 경계 조건과 예외 상황: 범위 밖 LBA, 형식이 틀린 요청, 쓰는 도중의 전원 차단 등을 제대로 처리하지 못하면 데이터가 깨집니다.\n\n펌웨어가 바뀔 때마다 '쓴 값이 그대로 읽히는지'를 전체 영역과 경계 조건까지 다시 확인해야 하고, 이 반복 작업을 자동화하는 것이 테스트 셸과 테스트 시나리오의 역할입니다. 이 프로젝트는 그 흐름을 작은 규모로 구현했습니다. 호스트 쪽(명령을 내리고 결과를 비교하는 Test Shell)과, 그 아래에서 LBA를 NAND에 저장하는 쪽(가상 SSD와 FTL)을 함께 만들었습니다.",
+          "image": "/images/ssd/error-points.webp",
+          "imageAlt": "실제 SSD의 데이터 흐름과 오류가 생길 수 있는 지점 (개념도)",
           "subsections": [
             {
-              "title": "커널이라는 장벽",
-              "body": "MCU(STM32)에서는 펌웨어가 레지스터를 바로 씁니다. 리눅스는 메모리 공간과 CPU 권한을 사용자 공간(앱, ARM64 EL0)과 커널 공간(커널·드라이버, EL1)으로 나눠, 앱 하나의 오류가 시스템 전체를 멈추지 않도록 보호합니다. root 권한으로 /dev/mem을 매핑하면 앱에서도 레지스터를 건드릴 수는 있지만, 그러면 이 보호가 깨지고 인터럽트 처리나 여러 프로그램의 동시 접근을 관리할 수 없습니다. 그래서 하드웨어 제어는 커널 안의 디바이스 드라이버가 맡고, 앱은 시스템 콜로 요청만 합니다.",
-              "image": "/images/others/rpi5-gpio/space-table.webp",
-              "imageAlt": "User Space와 Kernel Space 비교표. 실행되는 것, CPU 권한(EL0/EL1), 하드웨어 접근, 메모리, 오류가 났을 때, 쓸 수 있는 함수(printf·malloc / pr_info·kmalloc)"
-            },
-            {
-              "title": "드라이버를 커널에 넣는 방법",
-              "body": "드라이버는 커널 이미지에 처음부터 내장하거나, 모듈(.ko) 파일로 만들어 실행 중인 커널에 적재(insmod)할 수 있습니다. 이 프로젝트에서는 재부팅 없이 넣고 뺄 수 있는(insmod / rmmod) 모듈로 적재했습니다. 그리고 gpiozero, libgpiod 같은 기존 라이브러리는 표준 GPIO 드라이버의 장치 파일과 약속에 맞춰져 있어 자체 드라이버와는 대화할 수 없으므로, ioctl 번호와 주고받을 구조체를 직접 정의하고 앱과 드라이버 양쪽을 구현했습니다."
-            },
-            {
-              "title": "그래서 커널 빌드가 필요하다",
-              "body": "모듈은 따로 실행되는 프로그램이 아니라 실행 중인 커널 안에 끼워 넣는 코드라서, 그 커널과 버전 정보와 구조체 배치가 맞아야 적재됩니다(다르면 insmod가 Invalid module format으로 거부합니다). 그래서 그 커널의 빌드 환경(헤더, .config, 심볼 정보, fixdep·modpost 같은 빌드 도구)을 갖추기 위해 커널을 빌드했습니다. 즉 커널 빌드는 드라이버에 맞게 커널을 바꾸는 일이 아니라, 지금 커널에 맞는 .ko를 만들 수 있는 환경을 준비하는 일입니다."
-            },
-            {
-              "title": "전체 시스템 구조",
-              "body": "앱이 /dev/ssafy_gpio를 열고 ioctl(fd, 명령, &구조체)를 부르면 시스템 콜로 커널에 들어갑니다. 커널(VFS)은 드라이버가 등록해 둔 함수 목록표인 file_operations(fops)를 보고 드라이버의 ioctl 함수를 호출합니다. 드라이버는 앱이 넘긴 구조체를 copy_from_user()로 가져와 ioremap한 레지스터를 제어하고, 결과는 copy_to_user()로 돌려줍니다. 앱과 드라이버 사이를 오가는 것은 직접 정의한 ioctl 구조체이고, fops는 그 요청을 어느 함수로 보낼지 정하는 표입니다.",
-              "image": "/images/others/rpi5-gpio/system-flow.webp",
-              "imageAlt": "앱 요청이 레지스터까지 가는 길. 사용자 공간의 스위치 앱, GPIO 미들웨어 API, ioctl 호출과 직접 정의한 ioctl 구조체가 시스템 콜 경계를 넘어 커널 공간의 장치 파일 /dev/ssafy_gpio, VFS, fops 함수 목록표(.unlocked_ioctl)를 거쳐 드라이버 ioctl 함수로 가고, copy_from_user와 copy_to_user로 구조체를 주고받으며, ioremap된 레지스터를 통해 RP1 GPIO20 LED와 GPIO2 버튼을 제어한다"
+              "title": "nandsim이란?",
+              "body": "저장 매체로는 실제 NAND 칩 대신 nandsim을 사용했습니다.\n\nnandsim은 Linux 커널에 들어 있는 NAND 플래시 시뮬레이터 모듈입니다. modprobe nandsim으로 올리면 커널이 메모리에 가상 NAND 칩을 만들고, 이 칩이 /dev/mtd0이라는 장치로 보입니다. 실제 칩처럼 페이지 단위로 쓰고, 블록 단위로만 지울 수 있으며, 불량 블록도 표시할 수 있습니다. 그래서 보드나 칩 없이 PC(가상 머신)만으로 NAND 위에서 동작하는 펌웨어 로직을 시험할 수 있습니다. 이 프로젝트에서는 256MiB(블록 2048개 × 128KiB, 페이지 2KiB) 크기로 만들어 사용했습니다.",
+              "image": "/images/ssd/nandsim-vs-nand.webp",
+              "imageAlt": "실제 NAND 플래시와 nandsim 비교: 같은 점(페이지 단위 쓰기, 블록 단위 지우기, 덮어쓰기 불가), 오류 주입 파라미터, 다른 점(마모·타이밍·전원 OFF)"
             }
           ]
         },
         {
           "title": "구현 범위",
-          "body": "• 커널 드라이버(.ko): RP1 GPIO 레지스터 직접 제어, /dev/ssafy_gpio 장치 파일\n• 인터페이스: ioctl 명령 6개(pinMode, write, read, pwm, diag, clear fault)와 앱·커널이 함께 쓰는 요청·진단 구조체\n• 미들웨어 API: 비트 연산 없이 쓰는 GPIO 함수, 에러코드, 버튼 디바운스\n• 스위치 앱: 짧게 누름 ON/OFF, 길게 누름 밝기 단계, 버튼 고착 감지\n• 자동 점검 프로그램(api_test)\n• 범위 밖: device tree 연동, 하드웨어 PWM, 리눅스 표준 GPIO 서브시스템 연동"
+          "body": "구현한 것\n• 가상 NAND: nandsim(/dev/mtd0, 256MiB, 블록 128KiB, 페이지 2KiB) 중 블록 0~7 사용\n• NAND 접근 계층(nand.c): 페이지 읽기·쓰기, 블록 지우기, 불량 블록 확인·표시\n• 페이지 매핑 FTL(ftl.c): LBA → NAND 위치 번역표(L2P), 무효 페이지 추적, GC, 웨어 레벨링, 불량 블록 처리, CRC 무결성 검사\n• 가상 SSD(ssd.c): W / R 명령 처리와 종료 코드, 통계(S)·포맷(F)\n• Test Shell: 명령 입력, 파싱, 외부 프로세스 실행\n• Test Shell과 가상 SSD 양쪽의 입력 검증\n• 자동 검증 시나리오 testapp1, testapp2, testapp3\n\n구현하지 않은 것\n• 실제 SSD 하드웨어 제어 (PC 프로그램으로 펌웨어 동작을 흉내 냄)\n• 속도 측정 (nandsim에는 속도 모델이 없음)\n• 전원 차단 재현, 읽기 방해·데이터 보존 관리\n\n실제 SSD에서 LBA 하나는 보통 512바이트나 4KiB 섹터를 가리킵니다. 이 프로젝트에서는 LBA 0~99에 32비트 값 하나(0x + 16진수 8자리 텍스트)씩만 저장하도록 단순화했습니다."
         },
         {
           "title": "구조",
-          "body": "스위치 앱 → GPIO 미들웨어 API → ioctl 인터페이스(/dev/ssafy_gpio) → 자체 커널 드라이버(.ko) → ioremap → RP1 GPIO 레지스터 순서로 내려갑니다. 앱은 레지스터를 모르고 API만 부르며, 비트 연산은 모두 드라이버 안에 있습니다. 회로는 GPIO20에 LED(220Ω), GPIO2에 풀업(10kΩ) 버튼입니다.",
-          "image": "/images/others/rpi5-gpio/structure.webp",
-          "imageAlt": "자체 장치용 드라이버 구조. 사용자 공간의 스위치 앱과 GPIO 미들웨어 API, ioctl 인터페이스(명령 6개, 공용 구조체, /dev/ssafy_gpio), 커널 공간의 자체 커널 드라이버(.ko), ioremap, 하드웨어의 RP1 GPIO 레지스터(GPIO20_CTRL 0x1f000d00a4)와 GPIO2 버튼, GPIO20 LED. gpiozero/libgpiod와 공식 드라이버 pinctrl-rp1 경로는 사용하지 않음"
+          "body": "역할을 네 층으로 나눴습니다. 실제 SSD에 대응시키면 Test Shell이 호스트, ssd와 FTL이 펌웨어, nandsim이 NAND 칩입니다.\n\n• Test Shell (호스트): 사용자 명령을 받아 검증한 뒤 ssd를 실행하고, 종료 코드와 result.txt로 결과를 받습니다.\n• ssd (명령 처리): 한 번 실행에 명령 하나(W 또는 R)를 처리합니다.\n• ftl.c (FTL): 'LBA 3은 지금 블록 5 페이지 12에 있다'는 번역표를 관리하고, GC·웨어 레벨링·불량 블록을 처리합니다.\n• nand.c (NAND 접근 계층): pread/pwrite와 ioctl(MEMERASE, MEMGETBADBLOCK, MEMSETBADBLOCK)로 nandsim을 읽고, 쓰고, 지웁니다.\n\nTest Shell 명령은 write, read, fullwrite, fullread, testapp1~3, stats, help, exit입니다.",
+          "image": "/images/ssd-ftl/arch.webp",
+          "imageAlt": "TestShell → ssd → FTL → NAND 접근 계층 → nandsim(/dev/mtd0)으로 이어지는 구조와 nandsim 설정, 블록 배치"
+        },
+        {
+          "title": "내가 한 일",
+          "body": "• 전체 구조 설계: Test Shell / ssd / FTL / NAND 접근 계층으로 역할 분리, 무엇을 지표로 볼지(무결성, WAF, 블록별 지우기 횟수) 결정\n• Test Shell 구현: 명령 반복 입력, ssd 실행, 종료 코드로 성공 판단\n• 셸과 ssd 양쪽의 입력 검증\n• 자동 테스트 testapp1(전체 쓰기 후 100칸 비교), testapp2(LBA 0~5에 30회 쓰기 후 덮어쓰기, 마지막 값 비교)\n• Ubuntu VM에 nandsim을 구성하고 빌드·회귀 테스트·측정, 불량 블록을 일부러 넣어 동작 확인\n\nftl.c와 nand.c, testapp3는 AI(Claude)와 협업해 작성했습니다. 제가 정한 요구사항에 맞춰 AI가 구현하고, 저는 nandsim 위에서 실행해 결과를 확인했습니다."
         },
         {
           "title": "핵심 구현",
-          "body": "앱의 요청이 레지스터까지 내려가는 순서대로 정리했습니다.",
+          "body": "데이터를 지키고 잘못된 입력을 막는 부분을 정리했습니다.",
           "subsections": [
             {
-              "title": "인터페이스 정의",
-              "body": "_IOW, _IOR, _IOWR 매크로로 명령 번호를 만들고, 앱과 커널이 같은 헤더를 써서 구조체 모양이 어긋나지 않게 했습니다. 앱이 넘긴 포인터는 그 앱의 가상 주소라 커널이 바로 읽지 않고, copy_from_user()와 copy_to_user()로 주소 범위를 검사한 뒤 복사해 주고받으며, 모르는 명령이나 잘못된 값은 오류로 돌려줍니다."
+              "title": "덮어쓸 수 없는 NAND에 쓰기 (FTL)",
+              "body": "NAND는 이미 쓴 페이지에 다시 쓸 수 없고, 지우기는 페이지 64개짜리 블록 단위입니다. LBA를 같은 자리에 덮어쓰려면 블록 전체를 지워야 하고, 그러면 한 블록만 닳고 지우는 도중 꺼지면 다른 LBA까지 잃습니다.\n\n그래서 FTL은 덮어쓰지 않고 빈 페이지에 새로 쓴 뒤 번역표를 고치고, 옛 페이지는 무효로 표시합니다.\n• GC: 빈 블록이 모자라면 무효 페이지가 많은 블록에서 살아 있는 페이지만 옮기고 지웁니다. 옮긴 뒤에만 지우므로 중간에 끊겨도 데이터가 남습니다.\n• 웨어 레벨링: 덜 지운 블록부터 써서 고르게 닳게 합니다.\n• 불량 블록: 처음부터 불량인 블록은 건너뛰고, 지우기나 쓰기에 실패한 블록은 데이터를 옮긴 뒤 불량으로 표시합니다.\n• 번역표 복원: ssd는 명령마다 새로 실행되어 표를 기억할 수 없습니다. 그래서 페이지마다 'LBA 몇 번, 몇 번째 쓰기'를 함께 적고, 실행할 때마다 NAND를 훑어 표를 다시 만듭니다."
             },
             {
-              "title": "레지스터 직접 제어",
-              "body": "RP1 주변장치 물리 주소(0x1f00000000)를 ioremap으로 매핑하고 io_bank0·pads_bank0 오프셋으로 접근합니다. 출력은 GPIO20_CTRL(0x1f000d00a4)의 FUNCSEL·OEOVER·OUTOVER(13:12, 0x3 HIGH / 0x2 LOW) 비트로, 입력은 PAD의 IE 비트를 켜고 GPIOn_STATUS의 23번 비트로 읽습니다. device_create()로 insmod 때 /dev/ssafy_gpio가 생기게 했습니다."
+              "title": "셸과 SSD 양쪽에서 입력 검증",
+              "body": "Test Shell에서 걸러도, ssd는 셸 없이 단독으로 실행할 수 있는 프로그램입니다. 그래서 ssd도 받은 인자를 처음부터 다시 검증하고, 틀리면 INVALID COMMAND를 출력한 뒤 종료 코드 1을 돌려줍니다. 셸은 이 종료 코드로 실패를 알아챕니다.\n\n규칙은 두 곳이 같습니다. LBA는 숫자 2자리 이내의 0~99, 값은 정확히 10자인 0x + 대문자 HEX 8자리입니다. 그래서 read 100(3자리), write 3 0x123(길이 부족), write 3 0xabcdffff(소문자)는 모두 거부됩니다.",
+              "image": "/images/ssd/vm-validation.webp",
+              "imageAlt": "nandsim 환경의 Test Shell에서 잘못된 LBA·값·명령이 모두 INVALID COMMAND로 거부되는 실행 결과"
             },
             {
-              "title": "hrtimer 소프트웨어 PWM",
-              "body": "100Hz(10ms 주기)로 ON/OFF 시간을 duty에 맞춰 다시 예약합니다. 0%와 100%는 PWM 없이 정적 출력으로 처리합니다."
+              "title": "너무 긴 입력 처리",
+              "body": "명령은 fgets()로 최대 255글자까지 받습니다. 그보다 길면 남은 글자가 입력 버퍼에 남아 다음 fgets()에서 다른 명령처럼 읽힙니다.\n\n그래서 읽은 문자열에 줄바꿈이 없으면 입력이 잘린 것으로 보고, 줄 끝까지 getchar()로 남은 입력을 비운 뒤 그 명령을 거부했습니다. 공백으로 나눈 단어가 4개를 넘거나 명령별 인자 개수가 틀려도 거부합니다."
+            }
+          ]
+        },
+        {
+          "title": "어려웠던 문제와 해결 과정",
+          "body": "만들면서 가장 오래 고민한 두 가지를 정리했습니다.",
+          "subsections": [
+            {
+              "title": "값이 깨졌는데 오류 없이 0x00000000이 읽힘",
+              "body": "처음에는 페이지에 적는 정보(LBA, 쓰기 순번)와 값을 CRC 하나로 함께 검사했습니다. 무결성 테스트에서 저장된 값 1바이트를 일부러 바꿨더니, 읽기 오류가 나야 하는데 종료 코드 0과 함께 0x00000000이 읽혔습니다.\n\n원인은 번역표를 다시 만드는 단계였습니다. CRC가 틀린 페이지는 '어느 LBA인지 믿을 수 없는 페이지'로 보고 건너뛰었기 때문에, 그 LBA는 한 번도 쓰지 않은 것으로 처리됐습니다. 데이터가 깨진 것을 조용히 숨긴 셈입니다.\n\n그래서 CRC를 둘로 나눴습니다. LBA·순번을 지키는 CRC는 번역표를 만들 때, 값을 지키는 CRC는 읽을 때 검사합니다. 이제 값이 깨지면 번역표는 그대로 둔 채 읽기에서 DATA INTEGRITY ERROR로 실패하고, 테스트에도 이 경우를 넣었습니다."
             },
             {
-              "title": "동시 접근 보호",
-              "body": "ioctl과 PWM 타이머 콜백이 같은 GPIO 레지스터를 읽고 고쳐 쓰고, 여러 CPU 코어가 같은 드라이버 코드를 동시에 실행할 수 있어 레지스터 접근을 락으로 묶었습니다. 타이머 콜백은 인터럽트 문맥에서 돌아 잠들 수 있는 mutex를 쓸 수 없어서 spinlock(spin_lock_irqsave)을 썼습니다."
-            },
-            {
-              "title": "readback 진단",
-              "body": "출력 핀도 PAD IE를 켜서 실제 핀 레벨을 STATUS로 다시 읽고, 명령한 값과 다르면 고장으로 잠그고 출력을 끕니다. clear fault 명령으로 해제할 수 있습니다."
-            },
-            {
-              "title": "API와 에러코드",
-              "body": "헤더 핀 GPIO2~27만 허용하고, 장치를 열기 전 호출, 범위 밖 핀, INPUT 핀에 출력, 값 범위 오류, 출력 고장, PWM 채널 사용 중을 각각 구분된 에러코드로 돌려줍니다. 버튼은 API에서 30ms 디바운스를 합니다."
-            },
-            {
-              "title": "fail-safe",
-              "body": "앱이 강제 종료돼 장치 파일이 닫힐 때와 rmmod 때 모든 출력을 LOW로 내리고 타이머를 정리합니다."
-            },
-            {
-              "title": "커널에 맞춘 빌드",
-              "body": "과정에서 빌드해 둔 커널 트리(/lib/modules/$(uname -r)/build)를 kbuild Makefile로 써서 빌드했습니다. 커널 내부 API도 버전마다 바뀌어서, 6.4부터 인자가 하나로 줄어든 class_create()와 6.13부터 쓰는 hrtimer_setup()은 LINUX_VERSION_CODE로 버전에 따라 호출을 나눴습니다."
+              "title": "명령 파싱 (strtok())",
+              "body": "처음에는 Python의 split()처럼 한 번에 리스트를 돌려받는 함수를 기대했지만, C의 strtok()은 호출할 때마다 토큰을 하나씩 돌려줍니다. 동작을 확인해 보니 다음과 같았습니다.\n\n• 첫 호출에는 원본 문자열을, 이후에는 NULL을 넘깁니다. 다음 시작 위치는 함수 안에 기억됩니다.\n• 새 문자열을 만들지 않고, 원본의 구분자 자리를 '\\0'으로 바꾼 뒤 각 토큰의 시작 주소를 돌려줍니다.\n\n그래서 NULL이 나올 때까지 반복하며 포인터를 char* 배열에 담고, 개수가 최대치를 넘으면 -1을 돌려 그 명령을 거부하도록 parseInput()을 만들었습니다."
             }
           ]
         },
         {
           "title": "결과",
-          "body": "실제 라즈베리파이 5에서 짧게 누르면 LED가 켜지고 꺼지고, 길게 누르면 밝기가 20 → 40 → 60 → 80 → 100%로 바뀌며, 5초 넘게 누르면 BUTTON_STUCK이 보고되고 손을 떼면 풀리는 것을 확인했습니다.",
-          "image": "/images/others/rpi5-gpio/demo-board.mp4",
-          "imageAlt": "브레드보드의 버튼을 짧게, 길게 눌러 LED가 켜지고 꺼지며 밝기가 바뀌는 실제 보드 영상",
-          "subsections": [
-            {
-              "title": "API 자동 점검 (api_test)",
-              "body": "실제 라즈베리파이 5에서 모듈을 올리고 api_test를 돌려 23개 항목이 모두 통과했습니다(23 passed, 0 failed).\n\n• 입력 검증: 장치를 열기 전 호출(-1), 범위 밖 핀 1·28(-2), INPUT 핀에 출력(-3), 잘못된 모드·레벨·duty 150(-4)을 각각 구분된 에러코드로 돌려줌\n• 정상 동작: HIGH/LOW 출력 뒤 핀 레벨을 다시 읽어 1/0 확인, PWM 50% 설정과 diag의 duty 50 확인, PWM 중 고장 없음, 버튼을 뗀 상태의 입력 1\n• 고장 주입(inject_fault): 출력이 고장(-5)으로 잡히고 LED가 실제로 꺼짐(읽은 값 0), 고장이 잠긴 상태로 유지, clearFault 뒤 다시 HIGH 출력으로 복구"
-            },
-            {
-              "title": "터미널 로그",
-              "body": "switch_app 출력입니다. [BTN]은 버튼 눌림과 뗌, [LED]는 출력 상태와 밝기, [DTC]는 고장 보고입니다.",
-              "image": "/images/others/rpi5-gpio/demo-terminal.mp4",
-              "imageAlt": "switch_app 터미널 로그 영상: short press 토글, long press 밝기 단계, BUTTON_STUCK 발생과 해제"
-            }
-          ]
+          "body": "Ubuntu 22.04 VirtualBox VM(kernel 6.8)에서 nandsim(/dev/mtd0)을 저장 매체로 두고 확인했습니다.\n\n• write 3 0xAAAABBBB 후 read 3에서 같은 값 출력, fullwrite 0xABCDFFFF 후 read 50에서 같은 값 출력\n• testapp1 PASS, testapp2 PASS\n• read 100, write 3 0x123, write 3 0xabcdffff, hello 입력은 모두 INVALID COMMAND\n• 자동 테스트: test_ssd.sh 32/32 PASS, Test Shell 시나리오 출력이 기대값과 일치\n• testapp3 (무작위 덮어쓰기 2000회, 500회마다 100칸 전체 비교): 불일치 0, WAF 1.097 (호스트 쓰기 2000회에 NAND 쓰기 2195회), 블록별 지우기 횟수 11~12회\n• 불량 블록 3개를 일부러 넣은 경우(nandsim badblocks=2,5, weakblocks=3:2): 불일치 0, WAF 1.315. 쓸 수 있는 블록이 줄어 GC가 더 많이 옮겼습니다.\n\nnandsim에는 속도 모델이 없어 속도는 재지 않았습니다.",
+          "image": "/images/ssd/vm-normal.webp",
+          "imageAlt": "nandsim 환경에서 write/read, fullwrite, testapp1~3이 PASS하고 stats로 WAF·지우기 횟수를 확인한 실행 결과 (VM 실행 결과를 터미널 형태로 정리)"
         },
         {
           "title": "배운 점",
-          "body": "드라이버를 만든다는 것은 레지스터를 움직이는 코드만이 아니라, 앱이 그 드라이버를 쓰는 약속(ioctl 번호, 구조체, 에러코드)까지 설계하는 일이라는 것을 알게 됐습니다. 계층을 나누니 비트 연산은 드라이버, 검증과 디바운스는 API, 동작 판단은 앱으로 책임이 분명해졌습니다. 커널 안에서는 기다리지 않고 타이머로 나중에 실행해야 한다는 것도 직접 확인했습니다.\n\n한계도 있습니다. readback은 핀 레벨을 읽기 때문에 단락은 잡지만 LED 선이 빠진 단선은 못 잡습니다. 레지스터를 직접 건드려 공식 pinctrl과 소유권이 겹칠 수 있어, 실제 제품이라면 device tree와 표준 GPIO/PWM 서브시스템 위에 올려야 합니다. 소프트웨어 PWM이라 지터가 있습니다."
+          "body": "• C 문자열 처리의 동작 원리: 명령어 파싱에 strtok을 쓰면서 원본 문자열을 직접 바꾸고 내부 상태를 기억한다는 점을 이해했습니다. fgets 길이 초과 처리까지 다루며 입력을 다룰 때 경계 조건부터 확인하는 습관이 생겼습니다.\n• 검증 자동화: testapp1, testapp2처럼 쓰기, 덮어쓰기, 읽기 비교를 스크립트로 반복하며 사람이 확인하던 일을 PASS/FAIL로 판정하도록 만들었습니다. 불량 블록을 일부러 넣는 것처럼 예외 상황을 직접 재현해 보는 것도 검증의 일부라는 것을 배웠습니다.\n• SSD·NAND 도메인 이해: LBA 단위 읽기/쓰기, 컨트롤러와 FTL의 역할, NAND의 마모와 데이터 보존 문제를 공부하며 이 프로젝트가 실제 SSD의 어느 부분을 흉내 낸 것인지 구분할 수 있게 됐습니다.\n• FTL의 역할: LBA는 호스트가 부르는 주소이고, FTL은 그 주소를 NAND의 실제 위치로 바꿔 주는 번역표라는 것을 이해했습니다. 덮어쓰기가 안 된다는 NAND의 규칙 하나 때문에 GC, 웨어 레벨링, 불량 블록 처리가 줄줄이 필요해진다는 것도 직접 확인했습니다."
         }
       ]
     },
