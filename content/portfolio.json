@@ -73,11 +73,17 @@
       {
         "title": "2025 프로그래밍 경진대회 3등",
         "period": "2025.09.13",
-        "description": "국립금오공과대학교 대학일자리플러스센터, 파이썬좋아 팀",
+        "description": "2025 KUMOH ASK CONTEST, 국립금오공과대학교 대학일자리플러스센터, 파이썬좋아 팀. 알고리즘 문제를 Python으로 풀이",
         "link": {
           "label": "상장 (PDF)",
           "url": "https://genius1998.github.io/embedded_portfolio/docs/programming-award.pdf"
-        }
+        },
+        "links": [
+          {
+            "label": "백준 대회 페이지",
+            "url": "https://www.acmicpc.net/contest/view/1553"
+          }
+        ]
       },
       {
         "title": "한국정보기술학회 하계종합학술대회 논문 발표",

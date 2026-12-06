@@ -31,8 +31,9 @@ export function validatePortfolio(data) {
   });
   const records = (value, key) => list(value, key, (entry, at) => {
     if (!object(entry)) { fail(at, "객체 형식이어야 합니다."); return; }
-    const { link, ...rest } = entry;
+    const { link, links: extra, ...rest } = entry;
     if (!obj(rest, at, ["title", "period", "description"])) return;
+    if ("links" in entry) links(extra, `${at}.links`);
     if ("link" in entry && obj(link, `${at}.link`, ["label", "url"])) {
       str(link.label, `${at}.link.label`);
       if (!isPublicUrl(link.url, false)) fail(`${at}.link.url`, "https:// 주소를 입력하세요.");
