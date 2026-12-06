@@ -864,8 +864,8 @@
           "url": "https://genius1998.github.io/embedded_portfolio/docs/hdl-report.pdf"
         }
       ],
-      "image": "/images/others/verilog/diagram.svg",
-      "imageAlt": "Verilog 설계 구성도. MODE SELECT → MODE 2(모터·센서), MODE 3(키패드·FND) → OUTPUT SELECT",
+      "image": "/images/others/verilog/thumb.webp",
+      "imageAlt": "Verilog로 설계한 디지털 제어 회로. 키패드 스캔, FSM, Top Module 출력 선택, FND 다중화와 클록 분주, 엣지 검출, 회전 수 카운트, 모드별 출력 선택 (개념도)",
       "sections": [
         {
           "title": "해 본 것",
