@@ -647,7 +647,7 @@
           "url": "https://github.com/genius1998/signal-mining-firmware"
         }
       ],
-      "image": "/images/others/signal/thumb.webp",
+      "image": "/images/others/signal/thumb-v2.webp",
       "imageAlt": "User App → 시그널 스레드 → 이벤트 큐 → 메인 루프 → 채굴기 스레드, 메인 루프를 감시하는 워치독 구조도",
       "sections": [
         {
