@@ -551,7 +551,7 @@
           "url": "https://github.com/genius1998/virtual-ssd-test-shell/tree/feature/nandsim-ftl"
         }
       ],
-      "image": "/images/others/ssd/thumb.webp",
+      "image": "/images/others/ssd/thumb-v2.webp",
       "imageAlt": "TestShell → ssd → FTL → NAND 접근 계층 → nandsim(/dev/mtd0) 구조",
       "sections": [
         {
