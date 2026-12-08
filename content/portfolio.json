@@ -868,6 +868,75 @@
       ]
     },
     {
+      "id": "wafer-defect-edge-ai",
+      "name": "웨이퍼 불량 패턴 분류 엣지 AI",
+      "category": "라즈베리파이와 AI",
+      "period": "2026.12",
+      "summary": "공개 웨이퍼 맵 데이터(WM-811K)로 MobileNetV3-Small을 전이 학습해 정상과 8가지 불량 패턴을 분류하고, ONNX로 바꿔 Raspberry Pi 5에서 PyTorch 없이 추론하는 GUI 프로그램으로 만들었습니다. 모델 구조는 그대로 두고 학습 방법만 바꿔 테스트 정확도를 80.69%에서 94.40%로 높였습니다.",
+      "stack": [
+        "Python",
+        "PyTorch",
+        "MobileNetV3-Small",
+        "ONNX Runtime",
+        "PySide6",
+        "Raspberry Pi 5"
+      ],
+      "links": [
+        {
+          "label": "GitHub 저장소",
+          "url": "https://github.com/genius1998/rpi5-wafer-defect-edge-ai"
+        }
+      ],
+      "image": "/images/others/wafer/pi-results.png",
+      "imageAlt": "Raspberry Pi 5 GUI에서 웨이퍼 맵 다섯 장의 정답 y와 추론 결과 yhat이 모두 같게 나온 화면",
+      "sections": [
+        {
+          "title": "해 본 것",
+          "body": "SSAFY 임베디드 과정의 실습 과제를 바탕으로 2인 팀이 성능을 개선하고 코드를 새로 구성한 프로젝트입니다. 학습은 PyTorch(Google Colab T4), 추론은 ONNX Runtime으로 나눠, 보드에는 PyTorch를 설치하지 않아도 되게 했습니다.\n\n• 데이터: WM-811K의 라벨 있는 웨이퍼 맵 172,950장 중 정상(none)이 85%라, 클래스별 최대 3,000장씩 뽑아 학습했습니다.\n• 전처리: 다이 값(바깥 0, 정상 1, 불량 2)을 밝기 0·127·255로 바꾸고 224×224로 맞췄습니다. 값이 섞여 없던 중간값이 생기지 않도록 최근접 보간을 썼습니다.\n• 모델: MobileNetV3-Small(파라미터 약 153만 개, ONNX 6.4MB)로 9개 클래스를 분류합니다.\n• 배포: ONNX로 변환한 뒤 PyTorch 출력과 비교하고, Raspberry Pi 5에서 PySide6 GUI로 실행했습니다.",
+          "image": "/images/others/wafer/samples.png",
+          "imageAlt": "WM-811K 샘플 웨이퍼 맵 다섯 장. Center 2장, none 2장, Scratch 1장"
+        },
+        {
+          "title": "어려웠던 문제와 해결 과정",
+          "body": "처음 모델은 학습 정확도 95.65%, 테스트 정확도 80.69%로 약 15%p 차이가 났습니다. 학습 데이터를 외우는 과적합으로 판단하고, 모델 구조는 그대로 둔 채 학습 방법만 바꿨습니다.\n\n• 초기 가중치: 랜덤 → ImageNet 사전학습\n• 데이터 증강: 임의 각도 회전, 좌우 반전 (웨이퍼는 원형이라 돌려도 라벨이 유지됨)\n• 학습 데이터: 14,210장 → 20,653장, 검증 데이터 1,420장을 새로 두어 가장 좋은 시점의 모델 선택\n• 최적화: Adam 10 epoch → AdamW + OneCycle 30 epoch, label smoothing 0.05\n\n데이터 누수를 막으려고 웨이퍼 맵의 해시값을 비교해, 학습 데이터에서 테스트와 똑같은 웨이퍼 15장을 찾아 뺐습니다. 검증 정확도는 2 epoch 만에 89.01%에 도달했고, 27 epoch 모델(94.58%)을 최종으로 골랐습니다.",
+          "image": "/images/others/wafer/val-accuracy.png",
+          "imageAlt": "epoch별 검증 정확도 그래프"
+        },
+        {
+          "title": "성능 평가",
+          "body": "테스트 3,553장에서 정확도 94.40%, macro F1 0.944가 나왔고 틀린 이미지는 686장에서 199장으로 줄었습니다. 가장 어려운 클래스는 Scratch(recall 0.877)로, 244장 중 18장을 Loc, 10장을 none으로 분류했습니다. 가는 선이 크기 조정 과정에서 끊기거나 짧은 선이 국소 불량처럼 보이기 때문으로 추정합니다. Loc은 위치만 다른 Edge-Loc과 23장이 헷갈렸습니다.",
+          "image": "/images/others/wafer/confusion-matrix.png",
+          "imageAlt": "9개 클래스 혼동 행렬",
+          "subsections": [
+            {
+              "title": "클래스별 recall",
+              "body": "Near-full은 테스트가 27장뿐이라 recall 1.000을 일반적인 성능으로 보기는 어렵습니다.",
+              "image": "/images/others/wafer/class-recall.png",
+              "imageAlt": "클래스별 recall 막대그래프"
+            }
+          ]
+        },
+        {
+          "title": "Raspberry Pi 5 배포",
+          "body": "Raspberry Pi 5에서 ONNX 모델로 샘플 5장을 모두 맞혔고, 이전 모델이 Loc으로 틀렸던 Scratch 샘플도 바르게 분류했습니다. 보드에 올리면서 다음을 처리했습니다.\n\n• 일반 OpenCV가 Qt 플러그인 경로를 바꿔 PySide6와 충돌할 수 있어 opencv-python-headless 사용\n• Qt 6 xcb 플러그인에 필요한 libxcb-cursor0을 설치 스크립트(run_pi.sh)에 포함\n• SSH로 접속해 실행하면 화면 출력 방식이 달라져, SSH 접속을 감지해 xcb로 전환\n• 설치 용량과 시간을 줄이려고 PySide6_Essentials만 설치하고 PyTorch는 제외",
+          "image": "/images/others/wafer/demo.gif",
+          "imageAlt": "Raspberry Pi 5에서 실행한 초기 GUI. 웨이퍼 맵을 넘기며 정답 y와 추론 결과 yhat을 표시한다",
+          "subsections": [
+            {
+              "title": "샘플 5장 추론 결과",
+              "body": "y는 정답, yhat은 추론 결과입니다.",
+              "image": "/images/others/wafer/pi-results.png",
+              "imageAlt": "Raspberry Pi 5 GUI 화면 다섯 개. 모든 샘플에서 y와 yhat이 같다"
+            }
+          ]
+        },
+        {
+          "title": "배운 점",
+          "body": "학습과 테스트 정확도의 차이를 보고 과적합을 의심한 뒤, 모델을 바꾸지 않고 사전학습·증강·검증 세트·학습률 스케줄만으로 13.71%p를 올릴 수 있다는 것을 확인했습니다. 클래스 불균형과 데이터 누수처럼 숫자를 부풀릴 수 있는 부분을 먼저 점검해야 한다는 것도 배웠습니다. 보드 배포에서는 정확도만큼 라이브러리 충돌, 디스플레이 환경, 설치 용량 같은 실행 환경 문제가 중요했습니다.\n\n아직 남은 과제는 현재 GUI(신뢰도·추론 시간 표시)를 Raspberry Pi 5에서 확인하는 것, 보드에서 추론 속도와 메모리를 측정하는 것, INT8 양자화 전후 비교입니다. 또 테스트 데이터는 클래스별 장수를 조절한 것이라 정상 웨이퍼가 대부분인 실제 공정에서는 정확도가 달라질 수 있습니다."
+        }
+      ]
+    },
+    {
       "id": "rpi5-ai-device-integration",
       "name": "라즈베리파이 5 AI 기기 연동",
       "category": "AI 코어 프로젝트",
