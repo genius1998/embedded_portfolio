@@ -355,13 +355,13 @@
           "url": "https://github.com/genius1998/virtual-ssd-test-shell"
         }
       ],
-      "image": "/images/mini-ssd/block-map.png",
-      "imageAlt": "실제 보드에서 읽은 NAND 블록 지도. 블록 80개의 페이지 상태를 색으로 표시",
-      "art": "none",
+      "image": "",
+      "imageAlt": "",
+      "art": "nand",
       "artLabels": [
-        "쓰기",
-        "다시 읽어 확인",
-        "주소표 기록"
+        "100칸에 쓰기",
+        "다시 읽어 비교",
+        "PASS"
       ],
       "sections": [
         {
