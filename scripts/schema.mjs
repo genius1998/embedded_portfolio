@@ -62,7 +62,7 @@ export function validatePortfolio(data) {
     if (p.accent && typeof p.title === "string" && !p.title.includes(p.accent)) fail(`${at}.accent`, "title에 실제로 들어 있는 단어를 쓰거나 비워 두세요.");
     if (!["orbit", "layers", "flow", "nand", "signal", "quantization", "none"].includes(p.art)) fail(`${at}.art`, "orbit, layers, flow, nand, signal, quantization, none 중 선택하세요.");
     list(p.artLabels, `${at}.artLabels`, (item, key) => str(item, key));
-    if (Array.isArray(p.artLabels) && p.artLabels.length !== 3) fail(`${at}.artLabels`, "라벨을 정확히 3개 입력하세요.");
+    if (Array.isArray(p.artLabels) && p.artLabels.length !== 3 && !(p.art === "nand" && p.artLabels.length === 0)) fail(`${at}.artLabels`, "라벨을 정확히 3개 입력하세요.");
     if (p.image && !isLocalImage(p.image)) fail(`${at}.image`, "/images/example.png처럼 public/images 안의 파일 경로를 쓰세요.");
     if (p.image && (typeof p.imageAlt !== "string" || !p.imageAlt.trim())) fail(`${at}.imageAlt`, "이미지 내용을 설명해 주세요.");
     if ("video" in p && (typeof p.video !== "string" || !isLocalImage(p.video))) fail(`${at}.video`, "/images/example.webp처럼 public/images 안의 파일 경로를 쓰세요.");

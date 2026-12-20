@@ -358,11 +358,7 @@
       "image": "",
       "imageAlt": "",
       "art": "nand",
-      "artLabels": [
-        "100칸에 쓰기",
-        "다시 읽어 비교",
-        "PASS"
-      ],
+      "artLabels": [],
       "sections": [
         {
           "title": "프로젝트 배경",
