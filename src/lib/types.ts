@@ -13,12 +13,18 @@ export type SubProject = {
   id: string; name: string; category: string; period: string; summary: string;
   stack: string[]; links: PublicLink[]; image: string; imageAlt: string; sections: Section[];
 };
+export type HomeLayer = { level: string; name: string; plain: string; proof: string; target: string };
+export type HomeIntro = {
+  kicker: string; title: string; accent: string; summary: string; facts: string[];
+  layers: HomeLayer[]; habits: { title: string; body: string; target: string }[];
+};
 export type PortfolioData = {
   site: { title: string; description: string; example: boolean };
   profile: {
     name: string; role: string; intro: string; fields: string[]; links: PublicLink[];
     experiences: RecordEntry[]; education: RecordEntry[]; awards: RecordEntry[];
   };
+  home?: HomeIntro;
   projects: Project[];
   others: SubProject[];
   skills: { name: string; usage: string }[];

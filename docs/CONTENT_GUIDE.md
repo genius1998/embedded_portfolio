@@ -45,7 +45,14 @@
 { "title": "실제 경험 또는 교육 이름", "period": "실제 참여 기간", "description": "직접 한 일이나 교육 내용" }
 ```
 
-## 프로젝트
+## 첫 화면 소개 (`home`, 선택)
+
+`home`이 있으면 사이트 첫 화면(`#home`)이 자기소개가 되고, 왼쪽 목록 맨 위에 `00 · 이름 소개`가 생긴다. 없으면 첫 프로젝트가 첫 화면이다.
+
+- `kicker`, `title`(줄바꿈 `\n`), `accent`(제목 안에서 색을 칠할 글자, 없으면 빈 문자열), `summary`, `facts`(짧은 이력 배지)
+- `layers`: 위(눈에 보이는 동작)에서 아래(칩 안쪽) 순서의 층. `{ "level", "name", "plain", "proof", "target" }`. `target`은 `project/<id>`, `project/<id>/details`, `others/<id>` 같은 화면 주소다.
+- `habits`: 일하는 방식 3개. `{ "title", "body", "target" }`. 실제 프로젝트의 문제 해결 사례로만 쓴다.
+
 
 `projects`에 항목을 추가하거나 삭제한다. 하나의 제품의 앱·서버·분석 등을 별개 프로젝트로 부풀리지 않는다. 해당 프로젝트의 `sections`에 나누어 적는다.
 

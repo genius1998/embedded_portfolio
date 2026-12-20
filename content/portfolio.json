@@ -1,7 +1,7 @@
 {
   "site": {
     "title": "임베디드 개발자 포트폴리오",
-    "description": "STM32 2륜 밸런싱 로봇, Jetson Nano 콘 회피 자율주행·큐브 분리수거, 실물 NAND로 만든 미니 SSD를 중심으로, 리눅스 커널 드라이버와 MCU 펌웨어 경험을 정리한 임베디드 개발자 포트폴리오입니다.",
+    "description": "STM32 2륜 밸런싱 로봇, Jetson Nano 콘 회피 자율주행·큐브 분리수거, FPGA·RISC-V 기반 미니 SSD를 중심으로, 펌웨어부터 리눅스 커널, 칩 안의 회로까지 직접 만든 임베디드 개발자 김인규의 포트폴리오입니다.",
     "example": false
   },
   "profile": {
@@ -93,6 +93,64 @@
           "label": "DBpia",
           "url": "https://www.dbpia.co.kr/journal/articleDetail?nodeId=NODE12288895"
         }
+      }
+    ]
+  },
+  "home": {
+    "kicker": "임베디드 소프트웨어 개발자 김인규",
+    "title": "움직이는 것 아래에\n무엇이 있는지,\n칩 안까지 내려가 봅니다",
+    "accent": "칩 안까지",
+    "summary": "로봇이 어떻게 스스로 서고, 길을 피해 가고, 사진을 저장하는지 궁금했습니다. 그래서 겉으로 보이는 동작에서 시작해 펌웨어, 운영체제, 칩 안의 회로까지 컴퓨터를 이루는 층을 하나씩 직접 만들어 봤습니다.",
+    "facts": [
+      "국립금오공과대학교 전자공학부 졸업",
+      "SSAFY 16기 임베디드 트랙",
+      "정보처리기사"
+    ],
+    "layers": [
+      {
+        "level": "AI · 로봇",
+        "name": "Jetson Nano 콘 회피·큐브 분리수거",
+        "plain": "카메라로 길을 보고 콘은 피해 가며, 색깔 큐브는 로봇팔로 집어 같은 색 통에 넣습니다.",
+        "proof": "24바퀴 달리는 동안 콘 충돌 0번",
+        "target": "project/jetson-nano-road-following"
+      },
+      {
+        "level": "운영체제",
+        "name": "Raspberry Pi 5 리눅스 커널 드라이버",
+        "plain": "운영체제 안쪽에 들어가, 버튼과 LED를 직접 움직이는 드라이버를 만들었습니다.",
+        "proof": "실제 보드 자동 점검 23개 모두 통과",
+        "target": "others/rpi5-gpio-driver"
+      },
+      {
+        "level": "펌웨어",
+        "name": "STM32 2륜 밸런싱 로봇",
+        "plain": "1초에 250번 기울기를 재고 바퀴를 돌려, 두 바퀴로 스스로 서 있습니다.",
+        "proof": "4ms마다 한 번씩 도는 제어 루프",
+        "target": "project/balance-bot"
+      },
+      {
+        "level": "하드웨어",
+        "name": "FPGA·RISC-V 기반 미니 SSD",
+        "plain": "칩 하나에 CPU와 데이터 전용 회로를 직접 넣어, 사진을 저장하는 작은 SSD를 만들었습니다.",
+        "proof": "CPU가 직접 옮길 때보다 8배 이상 빠른 전송",
+        "target": "project/real-nand-mini-ssd"
+      }
+    ],
+    "habits": [
+      {
+        "title": "원인을 재서 확인합니다",
+        "body": "밸런싱 로봇에서 모터가 셀 때마다 센서 통신이 끊겼습니다. 모터와 센서가 같은 접지 선을 나눠 쓰는 것이 원인이라고 보고, 선을 나눠 해결했습니다.",
+        "target": "project/balance-bot/details"
+      },
+      {
+        "title": "실물에서 생길 문제를 미리 찾습니다",
+        "body": "시뮬레이터에서 잘 달리던 로봇을 조명 7가지로 바꿔 시험해, 선을 놓치는 문제를 찾았습니다. 고친 뒤 7가지 조명 모두에서 완주했습니다.",
+        "target": "project/jetson-nano-road-following/details"
+      },
+      {
+        "title": "일부러 망가뜨려 봅니다",
+        "body": "미니 SSD에 사진을 저장하는 도중 선을 직접 뽑는 시험을 반복했습니다. 다시 꽂았을 때 멈춘 곳부터 이어서 저장되는지 확인했습니다.",
+        "target": "project/real-nand-mini-ssd/details"
       }
     ]
   },

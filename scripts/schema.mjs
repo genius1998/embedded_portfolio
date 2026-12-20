@@ -40,7 +40,7 @@ export function validatePortfolio(data) {
     }
     str(entry.title, `${at}.title`); str(entry.period, `${at}.period`); str(entry.description, `${at}.description`, true);
   });
-  if (!obj(data, "portfolio", ["site", "profile", "projects", "others", "skills", "writing"])) return errors;
+  if (!obj(data, "portfolio", ["site", "profile", "projects", "others", "skills", "writing"].concat("home" in (data || {}) ? ["home"] : []))) return errors;
   if (obj(data.site, "site", ["title", "description", "example"])) {
     str(data.site.title, "site.title"); str(data.site.description, "site.description");
     if (typeof data.site.example !== "boolean") fail("site.example", "true 또는 false여야 합니다.");
@@ -50,6 +50,13 @@ export function validatePortfolio(data) {
     list(data.profile.fields, "profile.fields", (item, at) => str(item, at));
     links(data.profile.links, "profile.links");
     records(data.profile.experiences, "profile.experiences"); records(data.profile.education, "profile.education"); records(data.profile.awards, "profile.awards");
+  }
+  if ("home" in data && obj(data.home, "home", ["kicker", "title", "accent", "summary", "facts", "layers", "habits"])) {
+    for (const key of ["kicker", "title", "summary"]) str(data.home[key], `home.${key}`);
+    str(data.home.accent, "home.accent", true);
+    list(data.home.facts, "home.facts", (item, at) => str(item, at));
+    list(data.home.layers, "home.layers", (layer, at) => { if (obj(layer, at, ["level", "name", "plain", "proof", "target"])) for (const key of ["level", "name", "plain", "proof", "target"]) str(layer[key], `${at}.${key}`); });
+    list(data.home.habits, "home.habits", (habit, at) => { if (obj(habit, at, ["title", "body", "target"])) for (const key of ["title", "body", "target"]) str(habit[key], `${at}.${key}`); });
   }
   const ids = new Set();
   list(data.projects, "projects", (p, at) => {

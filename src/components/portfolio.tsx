@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState, type MouseEvent } from "react";
-import type { PortfolioData, Project, PublicLink, SubProject } from "@/lib/types";
+import { useEffect, useRef, useState, type CSSProperties, type MouseEvent } from "react";
+import type { HomeIntro, PortfolioData, Project, PublicLink, SubProject } from "@/lib/types";
 import { sitePath } from "@/lib/content";
 import { ThemeToggle } from "./theme-toggle";
 import { ProjectArt } from "./project-art";
@@ -27,15 +27,49 @@ function Accent({ text, accent }: { text: string; accent: string }) {
   const at = accent ? text.indexOf(accent) : -1;
   return at < 0 ? text : <>{text.slice(0, at)}<em>{accent}</em>{text.slice(at + accent.length)}</>;
 }
+function HomeScene({ home, profile, start, onGo }: { home: HomeIntro; profile: PortfolioData["profile"]; start: string; onGo: (event: MouseEvent<HTMLAnchorElement>, key: string) => void }) {
+  return <section className="home-scene">
+    <header className="home-head">
+      <p className="stage-kicker num"><b>00</b><span>{home.kicker}</span></p>
+      <h2 className="home-title"><Accent text={home.title} accent={home.accent} /></h2>
+      <p className="home-summary">{home.summary}</p>
+      <ul className="home-facts">{home.facts.map((fact) => <li key={fact}>{fact}</li>)}</ul>
+      <div className="home-actions">
+        <a className="stage-go" href={`#${start}`} onClick={(e) => onGo(e, start)}>대표 프로젝트 보기 <span aria-hidden="true">→</span></a>
+        <a className="stage-go secondary" href="#about" onClick={(e) => onGo(e, "about")}>소개·이력 <span aria-hidden="true">→</span></a>
+      </div>
+    </header>
+    <section className="home-stack" aria-labelledby="home-stack-title">
+      <div className="home-stack-head"><h3 id="home-stack-title">한 층씩 직접 만들어 본 것들</h3><p>위로 갈수록 눈에 보이는 동작, 아래로 갈수록 칩 안쪽입니다.</p></div>
+      <ol className="home-layers">
+        {home.layers.map((layer, i) => <li key={layer.target} style={{ "--i": i } as CSSProperties}>
+          <a href={`#${layer.target}`} onClick={(e) => onGo(e, layer.target)}>
+            <span className="home-layer-level num">{layer.level}</span>
+            <span className="home-layer-body"><b>{layer.name}</b><span>{layer.plain}</span></span>
+            <span className="home-layer-proof">{layer.proof}<span aria-hidden="true"> →</span></span>
+          </a>
+        </li>)}
+      </ol>
+      <p className="home-stack-foot num"><span>보이는 동작</span><span aria-hidden="true">↕</span><span>칩 안의 회로</span></p>
+    </section>
+    <section className="home-habits" aria-labelledby="home-habits-title">
+      <h3 id="home-habits-title">이렇게 일합니다</h3>
+      <div>{home.habits.map((habit, i) => <a key={habit.title} href={`#${habit.target}`} onClick={(e) => onGo(e, habit.target)}><span className="num">{String(i + 1).padStart(2, "0")}</span><b>{habit.title}</b><p>{habit.body}</p><em>과정 보기 →</em></a>)}</div>
+    </section>
+    <footer className="home-foot"><Links links={profile.links} button /></footer>
+  </section>;
+}
 export function Portfolio({ data }: { data: PortfolioData }) {
   const { profile, projects } = data;
   const others = data.others || [];
-  const first = projects[0] ? `project/${projects[0].id}` : "about";
+  const home = data.home;
+  const start = projects[0] ? `project/${projects[0].id}` : "about";
+  const first = home ? "home" : start;
   const [selected, setSelected] = useState(first);
   const root = useRef<HTMLDivElement>(null);
   const main = useRef<HTMLElement>(null);
   useReadingChrome(root, selected);
-  const valid = (key: string) => ["about", "others", "skills", "writing"].includes(key) || others.some((o) => key === `others/${o.id}`) || projects.some((p) => key === `project/${p.id}` || key === `project/${p.id}/details`);
+  const valid = (key: string) => ["about", "others", "skills", "writing"].includes(key) || (!!home && key === "home") || others.some((o) => key === `others/${o.id}`) || projects.some((p) => key === `project/${p.id}` || key === `project/${p.id}/details`);
   useEffect(() => {
     const sync = () => {
       let key = "";
@@ -65,6 +99,7 @@ export function Portfolio({ data }: { data: PortfolioData }) {
     <aside className="browser-side">
       <div className="browser-identity"><div className="browser-id-row browser-name-row"><div className="browser-name"><h1><a href={`#${first}`} onClick={(e) => choose(e, first)}>{profile.name}</a></h1><p>{profile.role}</p></div><ThemeToggle /></div><p className="browser-fields">{profile.fields.join(" · ")}</p></div>
       <nav className="browser-choices" aria-label="프로젝트 선택">
+        {home && <a href="#home" aria-current={current("home")} onClick={(e) => choose(e, "home")}><span className="browser-no num">00</span><b>{profile.name} 소개</b><em>한눈에 보기</em></a>}
         {projects.map((p, i) => <a key={p.id} href={`#project/${p.id}`} aria-current={current(`project/${p.id}`)} onClick={(e) => choose(e, `project/${p.id}`)}><span className="browser-no num">{String(i + 1).padStart(2, "0")}</span><b>{p.name}</b><em>{p.category}</em></a>)}
       </nav>
       <nav className="browser-resources" aria-label="소개와 기록"><a href="#about" aria-current={current("about")} onClick={(e) => choose(e, "about")}>소개·이력</a><a href="#others" aria-current={selected === "others" || selected.startsWith("others/") ? "page" : undefined} onClick={(e) => choose(e, "others")}>그 외 경험</a><a href="#skills" aria-current={current("skills")} onClick={(e) => choose(e, "skills")}>기술 스택</a><a href="#writing" aria-current={current("writing")} onClick={(e) => choose(e, "writing")}>글과 기록</a></nav>
@@ -73,7 +108,8 @@ export function Portfolio({ data }: { data: PortfolioData }) {
     </aside>
     <main ref={main} id="main-content" className={`browser-main${detail ? " is-detail" : ""}`} tabIndex={-1}>
       <div key={project?.id || selected} className="scene" hidden={detail} aria-label={project?.name || "프로필"}>
-        {project ? <>
+        {home && selected === "home" ? <HomeScene home={home} profile={profile} start={start} onGo={choose} />
+        : project ? <>
           <header className="stage-head"><p className="stage-kicker num"><b>{String(projects.indexOf(project) + 1).padStart(2, "0")}</b><span>{project.name}</span><span>{project.period}</span></p>
             <div className="stage-heading"><h2 className="stage-title"><Accent text={project.title} accent={project.accent} /></h2>
               <a className="stage-go" href={sitePath(`/projects/${project.id}/`)} onClick={(e) => choose(e, `project/${project.id}/details`)}>만든 과정 보기 <span aria-hidden="true">→</span></a>
