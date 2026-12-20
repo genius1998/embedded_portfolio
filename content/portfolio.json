@@ -354,6 +354,10 @@
       "links": [
         {
           "label": "GitHub 저장소",
+          "url": "https://github.com/genius1998/fpga-riscv-mini-ssd"
+        },
+        {
+          "label": "선 뽑기 시험 코드",
           "url": "https://github.com/genius1998/virtual-ssd-test-shell"
         }
       ],
@@ -416,7 +420,7 @@
         },
         {
           "title": "핵심 회로 (Verilog)",
-          "body": "NAND 엔진에서 중요한 세 부분입니다. 실제로 보드에서 동작하는 코드이고, 읽기 쉽게 줄을 나누고 일부만 옮겼습니다. Verilog는 회로의 구조와 동작을 글로 적는 언어입니다.",
+          "body": "NAND 엔진에서 중요한 세 부분입니다. 실제로 보드에서 동작하는 코드이고, 읽기 쉽게 줄을 나누고 일부만 옮겼습니다. Verilog는 회로의 구조와 동작을 글로 적는 언어입니다. 전체 코드는 GitHub 저장소에 있습니다.",
           "subsections": [
             {
               "title": "명령, 주소, 데이터를 순서대로 보내는 상태기계",
