@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent } from "react";
-import type { HomeIntro, PortfolioData, Project, PublicLink, SubProject, TechGroup } from "@/lib/types";
+import type { HomeIntro, PortfolioData, Project, PublicLink, SkillGroup, SubProject, TechGroup } from "@/lib/types";
 import { sitePath } from "@/lib/content";
 import { ThemeToggle } from "./theme-toggle";
 import { ProjectArt } from "./project-art";
@@ -34,6 +34,12 @@ function badgeUrl({ label, color, logo, logoColor }: TechGroup["items"][number])
 function TechStack({ groups }: { groups: TechGroup[] }) {
   return <dl className="tech-stack">{groups.map((row) => <div key={row.group}><dt>{row.group}</dt><dd>{row.items.map((item) => <img key={item.label} src={badgeUrl(item)} alt={item.label} height={28} decoding="async" />)}</dd></div>)}</dl>;
 }
+function SkillPanel({ side, label, name, note, groups }: { side: "hw" | "sw"; label: string; name: string; note: string; groups: SkillGroup[] }) {
+  return <section className={`duo-panel duo-${side}`} aria-label={name}>
+    <header><b className="num" aria-hidden="true">{label}</b><p><strong>{name}</strong><span>{note}</span></p></header>
+    <dl>{groups.map((row) => <div key={row.group}><dt>{row.group}</dt><dd><ul>{row.items.map((item) => <li key={item}>{item}</li>)}</ul></dd></div>)}</dl>
+  </section>;
+}
 function HomeScene({ home, profile, start, onGo }: { home: HomeIntro; profile: PortfolioData["profile"]; start: string; onGo: (event: MouseEvent<HTMLAnchorElement>, key: string) => void }) {
   return <section className="home-scene">
     <header className="home-head">
@@ -46,6 +52,14 @@ function HomeScene({ home, profile, start, onGo }: { home: HomeIntro; profile: P
         <a className="stage-go secondary" href="#about" onClick={(e) => onGo(e, "about")}>소개·이력 <span aria-hidden="true">→</span></a>
       </div>
     </header>
+    <section className="home-duo" aria-labelledby="home-duo-title">
+      <div className="home-stack-head"><h3 id="home-duo-title">하드웨어와 소프트웨어, 양쪽을 다룹니다</h3><a href="#skills" onClick={(e) => onGo(e, "skills")}>기술 스택 자세히 보기 →</a></div>
+      <div className="duo">
+        <SkillPanel side="hw" label="HW" name="하드웨어" note="손으로 만지고 배선하는 쪽" groups={home.hwsw.hardware} />
+        <div className="duo-bridge num"><p>인터페이스</p><span aria-hidden="true">← →</span><ul>{home.hwsw.bridge.map((signal) => <li key={signal}>{signal}</li>)}</ul></div>
+        <SkillPanel side="sw" label="SW" name="소프트웨어" note="그 위에서 움직이게 하는 쪽" groups={home.hwsw.software} />
+      </div>
+    </section>
     <section className="home-stack" aria-labelledby="home-stack-title">
       <div className="home-stack-head"><h3 id="home-stack-title">한 층씩 직접 만들어 본 것들</h3><p>위로 갈수록 눈에 보이는 동작, 아래로 갈수록 칩 안쪽입니다.</p></div>
       <ol className="home-layers">
@@ -58,10 +72,6 @@ function HomeScene({ home, profile, start, onGo }: { home: HomeIntro; profile: P
         </li>)}
       </ol>
       <p className="home-stack-foot num"><span>보이는 동작</span><span aria-hidden="true">↕</span><span>칩 안의 회로</span></p>
-    </section>
-    <section className="home-tech" aria-labelledby="home-tech-title">
-      <div className="home-stack-head"><h3 id="home-tech-title">주요 기술 스택</h3><a href="#skills" onClick={(e) => onGo(e, "skills")}>어디에 썼는지 보기 →</a></div>
-      <TechStack groups={home.tech} />
     </section>
     <section className="home-habits" aria-labelledby="home-habits-title">
       <h3 id="home-habits-title">이렇게 일합니다</h3>

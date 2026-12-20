@@ -98,9 +98,9 @@
   },
   "home": {
     "kicker": "임베디드 소프트웨어 개발자 김인규",
-    "title": "움직이는 것 아래에\n무엇이 있는지,\n칩 안까지 내려가 봅니다",
-    "accent": "칩 안까지",
-    "summary": "로봇이 어떻게 스스로 서고, 길을 피해 가고, 사진을 저장하는지 궁금했습니다. 그래서 겉으로 보이는 동작에서 시작해 펌웨어, 운영체제, 칩 안의 회로까지 컴퓨터를 이루는 층을 하나씩 만들어 봤습니다.",
+    "title": "HW와 SW를\n이해하는 개발자",
+    "accent": "HW와 SW",
+    "summary": "회로를 배선하고 칩을 시험하는 하드웨어 일과, 그 위에서 도는 펌웨어·운영체제·AI 소프트웨어를 함께 다룹니다. 문제가 생기면 선 하나부터 코드 한 줄까지 내려가 원인을 찾습니다.",
     "facts": [
       "국립금오공과대학교 전자공학부 졸업",
       "SSAFY 16기 임베디드 트랙",
@@ -136,6 +136,22 @@
         "target": "project/real-nand-mini-ssd"
       }
     ],
+    "hwsw": {
+      "hardware": [
+        { "group": "디지털 회로 · FPGA", "items": ["FPGA (Tang Nano 9K)", "Verilog HDL", "RISC-V SoC (PicoRV32)"] },
+        { "group": "저장장치", "items": ["NAND Flash (W25N01GV)"] },
+        { "group": "보드 · 부품", "items": ["STM32 Nucleo", "Raspberry Pi 5", "ESP32", "MPU6050 기울기 센서", "TB6612FNG 모터 드라이버"] },
+        { "group": "로봇 하드웨어", "items": ["OpenMANIPULATOR-X 로봇팔·그리퍼", "TurtleBot3 (팀 프로젝트)", "JETANK (Jetson Nano 로봇)"] },
+        { "group": "실물 작업", "items": ["배선·납땜", "접지 분리 (스타 접지)"] }
+      ],
+      "bridge": ["I2C", "SPI", "UART", "PWM"],
+      "software": [
+        { "group": "펌웨어", "items": ["STM32 HAL", "PID 제어 루프", "상보필터", "FTL (NAND 관리)"] },
+        { "group": "임베디드 리눅스", "items": ["Kernel Module·ioctl", "pthread·Signal", "시스템 프로그래밍"] },
+        { "group": "로봇 · AI", "items": ["ROS 2", "MoveIt2", "Isaac Sim", "PyTorch", "OpenCV"] },
+        { "group": "언어", "items": ["C", "C++", "Python"] }
+      ]
+    },
     "tech": [
       {
         "group": "임베디드 리눅스",

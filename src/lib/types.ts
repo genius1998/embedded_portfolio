@@ -15,9 +15,11 @@ export type SubProject = {
 };
 export type HomeLayer = { level: string; name: string; plain: string; proof: string; target: string };
 export type TechGroup = { group: string; items: { label: string; color: string; logo: string; logoColor: string }[] };
+export type SkillGroup = { group: string; items: string[] };
 export type HomeIntro = {
   kicker: string; title: string; accent: string; summary: string; facts: string[];
-  layers: HomeLayer[]; tech: TechGroup[]; habits: { title: string; body: string; target: string }[];
+  layers: HomeLayer[]; tech: TechGroup[];
+  hwsw: { hardware: SkillGroup[]; bridge: string[]; software: SkillGroup[] }; habits: { title: string; body: string; target: string }[];
 };
 export type PortfolioData = {
   site: { title: string; description: string; example: boolean };

@@ -51,11 +51,18 @@ export function validatePortfolio(data) {
     links(data.profile.links, "profile.links");
     records(data.profile.experiences, "profile.experiences"); records(data.profile.education, "profile.education"); records(data.profile.awards, "profile.awards");
   }
-  if ("home" in data && obj(data.home, "home", ["kicker", "title", "accent", "summary", "facts", "layers", "tech", "habits"])) {
+  if ("home" in data && obj(data.home, "home", ["kicker", "title", "accent", "summary", "facts", "layers", "hwsw", "tech", "habits"])) {
     for (const key of ["kicker", "title", "summary"]) str(data.home[key], `home.${key}`);
     str(data.home.accent, "home.accent", true);
     list(data.home.facts, "home.facts", (item, at) => str(item, at));
     list(data.home.layers, "home.layers", (layer, at) => { if (obj(layer, at, ["level", "name", "plain", "proof", "target"])) for (const key of ["level", "name", "plain", "proof", "target"]) str(layer[key], `${at}.${key}`); });
+    if (obj(data.home.hwsw, "home.hwsw", ["hardware", "bridge", "software"])) {
+      list(data.home.hwsw.bridge, "home.hwsw.bridge", (item, at) => str(item, at));
+      for (const side of ["hardware", "software"]) list(data.home.hwsw[side], `home.hwsw.${side}`, (group, at) => {
+        if (!obj(group, at, ["group", "items"])) return;
+        str(group.group, `${at}.group`); list(group.items, `${at}.items`, (item, itemAt) => str(item, itemAt));
+      });
+    }
     list(data.home.tech, "home.tech", (group, at) => {
       if (!obj(group, at, ["group", "items"])) return;
       str(group.group, `${at}.group`);

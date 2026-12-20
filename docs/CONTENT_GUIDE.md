@@ -51,7 +51,8 @@
 
 - `kicker`, `title`(줄바꿈 `\n`), `accent`(제목 안에서 색을 칠할 글자, 없으면 빈 문자열), `summary`, `facts`(짧은 이력 배지)
 - `layers`: 위(눈에 보이는 동작)에서 아래(칩 안쪽) 순서의 층. `{ "level", "name", "plain", "proof", "target" }`. `target`은 `project/<id>`, `project/<id>/details`, `others/<id>` 같은 화면 주소다.
-- `tech`: 기술 배지 표. `{ "group", "items": [{ "label", "color", "logo", "logoColor" }] }`. `color`는 # 없는 여섯 자리 색, `logo`는 Simple Icons 이름(없으면 빈 문자열), `logoColor`는 `white` 또는 `black`. 배지 그림은 shields.io에서 불러온다. 실제로 써 본 기술만 적는다.
+- `hwsw`: 첫 화면의 하드웨어·소프트웨어 패널. `{ "hardware": [{ "group", "items": [] }], "bridge": [], "software": [{ "group", "items": [] }] }`. `bridge`는 둘을 잇는 신호 이름이다. 실제로 써 본 것만 적는다.
+- `tech`: "기술 스택" 화면의 기술 배지 표. `{ "group", "items": [{ "label", "color", "logo", "logoColor" }] }`. `color`는 # 없는 여섯 자리 색, `logo`는 Simple Icons 이름(없으면 빈 문자열), `logoColor`는 `white` 또는 `black`. 배지 그림은 shields.io에서 불러온다. 실제로 써 본 기술만 적는다.
 - `habits`: 일하는 방식 3개. `{ "title", "body", "target" }`. 실제 프로젝트의 문제 해결 사례로만 쓴다.
 
 
