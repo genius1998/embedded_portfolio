@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent } from "react";
-import type { HomeIntro, PortfolioData, Project, PublicLink, SubProject } from "@/lib/types";
+import type { HomeIntro, PortfolioData, Project, PublicLink, SubProject, TechGroup } from "@/lib/types";
 import { sitePath } from "@/lib/content";
 import { ThemeToggle } from "./theme-toggle";
 import { ProjectArt } from "./project-art";
@@ -27,6 +27,13 @@ function Accent({ text, accent }: { text: string; accent: string }) {
   const at = accent ? text.indexOf(accent) : -1;
   return at < 0 ? text : <>{text.slice(0, at)}<em>{accent}</em>{text.slice(at + accent.length)}</>;
 }
+function badgeUrl({ label, color, logo, logoColor }: TechGroup["items"][number]) {
+  const text = encodeURIComponent(label.replace(/-/g, "--").replace(/_/g, "__").replace(/ /g, "_"));
+  return `https://img.shields.io/badge/${text}-${color}?style=flat-square${logo ? `&logo=${logo}&logoColor=${logoColor}` : ""}`;
+}
+function TechStack({ groups }: { groups: TechGroup[] }) {
+  return <dl className="tech-stack">{groups.map((row) => <div key={row.group}><dt>{row.group}</dt><dd>{row.items.map((item) => <img key={item.label} src={badgeUrl(item)} alt={item.label} height={28} decoding="async" />)}</dd></div>)}</dl>;
+}
 function HomeScene({ home, profile, start, onGo }: { home: HomeIntro; profile: PortfolioData["profile"]; start: string; onGo: (event: MouseEvent<HTMLAnchorElement>, key: string) => void }) {
   return <section className="home-scene">
     <header className="home-head">
@@ -51,6 +58,10 @@ function HomeScene({ home, profile, start, onGo }: { home: HomeIntro; profile: P
         </li>)}
       </ol>
       <p className="home-stack-foot num"><span>보이는 동작</span><span aria-hidden="true">↕</span><span>칩 안의 회로</span></p>
+    </section>
+    <section className="home-tech" aria-labelledby="home-tech-title">
+      <div className="home-stack-head"><h3 id="home-tech-title">주요 기술 스택</h3><a href="#skills" onClick={(e) => onGo(e, "skills")}>어디에 썼는지 보기 →</a></div>
+      <TechStack groups={home.tech} />
     </section>
     <section className="home-habits" aria-labelledby="home-habits-title">
       <h3 id="home-habits-title">이렇게 일합니다</h3>
@@ -121,7 +132,7 @@ export function Portfolio({ data }: { data: PortfolioData }) {
           <div className="detail-meta"><ul className="tags">{other.stack.map((name) => <li key={name}>{name}</li>)}</ul>{other.links.length > 0 && <Links links={other.links} button />}</div>
           <ProjectSections project={{ id: `other-${other.id}`, sections: other.sections }} /></section>
         : selected === "others" ? <section className="text-page"><p className="eyebrow">OTHER WORK</p><h2>그 외 경험</h2><p className="page-intro">메인 프로젝트 외에 과정 실습에서 직접 해 본 것들입니다. 항목을 누르면 자세한 내용을 볼 수 있습니다.</p>{others.length ? <div className="other-list">{others.map((item) => <OtherCard key={item.id} item={item} onOpen={(e) => choose(e, `others/${item.id}`)} />)}</div> : <p className="empty-state">아직 등록한 경험이 없습니다.</p>}</section>
-        : selected === "skills" ? <section className="text-page"><p className="eyebrow">TOOLS & PRACTICE</p><h2>기술 스택</h2><p className="page-intro">직접 사용한 기술과, 그 기술로 해 본 일입니다.</p>{data.skills.length ? <div className="skills-grid">{data.skills.map((skill) => <article key={skill.name}><h3>{skill.name}</h3><p>{skill.usage}</p></article>)}</div> : <p className="empty-state">아직 등록한 기술이 없습니다.</p>}</section>
+        : selected === "skills" ? <section className="text-page"><p className="eyebrow">TOOLS & PRACTICE</p><h2>기술 스택</h2><p className="page-intro">직접 사용한 기술과, 그 기술로 해 본 일입니다.</p>{home && <TechStack groups={home.tech} />}{data.skills.length ? <div className="skills-grid">{data.skills.map((skill) => <article key={skill.name}><h3>{skill.name}</h3><p>{skill.usage}</p></article>)}</div> : <p className="empty-state">아직 등록한 기술이 없습니다.</p>}</section>
         : selected === "writing" ? <section className="text-page"><p className="eyebrow">NOTES & QUESTIONS</p><h2>글과 기록</h2><p className="page-intro">만들면서 만난 문제와 그 문제를 풀어 간 기록입니다.</p>{data.writing.length ? <div className="writing-list">{data.writing.map((post) => <article key={post.url}><a href={post.url} target="_blank" rel="noopener noreferrer"><h3>{post.title} ↗</h3><p>{post.summary}</p></a></article>)}</div> : <p className="empty-state">아직 등록한 글이 없습니다.</p>}</section>
         : <section className="text-page"><p className="eyebrow">ABOUT ME</p><h2>{profile.name}</h2><p className="about-intro">{profile.intro}</p><Links links={profile.links} />
           {[{ name: "교육", rows: profile.education }, { name: "자격·수상", rows: profile.awards }, { name: "경험", rows: profile.experiences }].map((group) => group.rows.length > 0 && <section className="record-group" key={group.name}><h3>{group.name}</h3>{group.rows.map((row, i) => <article key={i}><span className="num">{row.period}</span><div><h4>{row.title}</h4><p>{row.description}</p>{(row.link || (row.links?.length ?? 0) > 0) && <Links links={[...(row.link ? [row.link] : []), ...(row.links ?? [])]} />}</div></article>)}</section>)}

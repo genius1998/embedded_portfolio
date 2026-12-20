@@ -136,6 +136,55 @@
         "target": "project/real-nand-mini-ssd"
       }
     ],
+    "tech": [
+      {
+        "group": "임베디드 리눅스",
+        "items": [
+          { "label": "Linux", "color": "FCC624", "logo": "linux", "logoColor": "black" },
+          { "label": "Kernel Module·ioctl", "color": "333333", "logo": "linux", "logoColor": "white" },
+          { "label": "pthread·Signal", "color": "333333", "logo": "", "logoColor": "white" },
+          { "label": "Raspberry Pi 5", "color": "A22846", "logo": "raspberrypi", "logoColor": "white" }
+        ]
+      },
+      {
+        "group": "FPGA · 저장장치",
+        "items": [
+          { "label": "FPGA Tang Nano 9K", "color": "00727D", "logo": "", "logoColor": "white" },
+          { "label": "Verilog HDL", "color": "555555", "logo": "", "logoColor": "white" },
+          { "label": "RISC-V PicoRV32", "color": "283272", "logo": "riscv", "logoColor": "white" },
+          { "label": "SPI NAND Flash", "color": "2E3440", "logo": "", "logoColor": "white" }
+        ]
+      },
+      {
+        "group": "MCU 펌웨어",
+        "items": [
+          { "label": "STM32 HAL", "color": "03234B", "logo": "stmicroelectronics", "logoColor": "white" },
+          { "label": "ESP32", "color": "E7352C", "logo": "espressif", "logoColor": "white" },
+          { "label": "Timer·PWM·Encoder", "color": "2E3440", "logo": "", "logoColor": "white" },
+          { "label": "I2C", "color": "2E3440", "logo": "", "logoColor": "white" },
+          { "label": "SPI", "color": "2E3440", "logo": "", "logoColor": "white" },
+          { "label": "UART", "color": "2E3440", "logo": "", "logoColor": "white" }
+        ]
+      },
+      {
+        "group": "로봇 · AI",
+        "items": [
+          { "label": "Jetson Nano", "color": "76B900", "logo": "nvidia", "logoColor": "white" },
+          { "label": "Isaac Sim", "color": "76B900", "logo": "nvidia", "logoColor": "white" },
+          { "label": "ROS 2", "color": "22314E", "logo": "ros", "logoColor": "white" },
+          { "label": "PyTorch", "color": "EE4C2C", "logo": "pytorch", "logoColor": "white" },
+          { "label": "OpenCV", "color": "5C3EE8", "logo": "opencv", "logoColor": "white" }
+        ]
+      },
+      {
+        "group": "언어",
+        "items": [
+          { "label": "C", "color": "A8B9CC", "logo": "c", "logoColor": "black" },
+          { "label": "C++", "color": "00599C", "logo": "cplusplus", "logoColor": "white" },
+          { "label": "Python", "color": "3776AB", "logo": "python", "logoColor": "white" }
+        ]
+      }
+    ],
     "habits": [
       {
         "title": "원인을 재서 확인합니다",
