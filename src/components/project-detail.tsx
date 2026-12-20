@@ -27,6 +27,10 @@ function ProjectMark({ project }: { project: Project }) {
 
 export const sectionId = (project: Pick<Project, "id">, index: number) => `${project.id}-section-${index + 1}`;
 
+function Code({ code, title }: { code?: string; title: string }) {
+  return code ? <pre className="detail-code" tabIndex={0} role="region" aria-label={`${title} 코드`}><code>{code}</code></pre> : null;
+}
+
 function Figure({ image, alt, className }: { image?: string; alt?: string; className?: string }) {
   if (!image) return null;
   const media = /\.(mp4|webm)$/i.test(image)
@@ -37,8 +41,8 @@ function Figure({ image, alt, className }: { image?: string; alt?: string; class
 
 export function ProjectSections({ project }: { project: Pick<Project, "id" | "sections"> }) {
   return <>{project.sections.map((section, i) => <section className="detail-section" id={sectionId(project, i)} key={i} tabIndex={-1} data-reading-section={i}>
-    <h3><span className="num">{String(i + 1).padStart(2, "0")}</span>{section.title}</h3><div className="detail-section-body"><p>{section.body}</p><Figure image={section.image} alt={section.imageAlt} />
-      {section.subsections?.map((sub, j) => <div className="detail-subsection" key={j}><h4><span className="num">{String(i + 1).padStart(2, "0")}-{j + 1}</span>{sub.title}</h4><p>{sub.body}</p><Figure image={sub.image} alt={sub.imageAlt} /></div>)}</div>
+    <h3><span className="num">{String(i + 1).padStart(2, "0")}</span>{section.title}</h3><div className="detail-section-body"><p>{section.body}</p><Code code={section.code} title={section.title} /><Figure image={section.image} alt={section.imageAlt} />
+      {section.subsections?.map((sub, j) => <div className="detail-subsection" key={j}><h4><span className="num">{String(i + 1).padStart(2, "0")}-{j + 1}</span>{sub.title}</h4><p>{sub.body}</p><Code code={sub.code} title={sub.title} /><Figure image={sub.image} alt={sub.imageAlt} /></div>)}</div>
   </section>)}</>;
 }
 

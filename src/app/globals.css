@@ -106,6 +106,8 @@ button { font:inherit; color:inherit; }
 .detail-subsection { margin-top:30px; padding-top:24px; border-top:1px dashed var(--line); }
 .detail-subsection h4 { display:flex; align-items:baseline; gap:10px; margin-bottom:10px; font-size:17px; font-weight:750; letter-spacing:-.02em; }
 .detail-subsection h4 span { font-size:11px; color:var(--ink-2); flex:none; }
+.detail-code { margin:18px 0 0; max-width:760px; overflow-x:auto; padding:16px 18px; border:1px solid var(--line); border-radius:6px; font-family:Consolas,Menlo,"DejaVu Sans Mono",var(--font-pretendard),monospace; font-size:13px; line-height:1.7; white-space:pre; tab-size:2; }
+.detail-code code { font:inherit; }
 .detail-figure { margin-top:22px; display:grid; gap:10px; }
 .detail-figure img { display:block; width:100%; max-width:760px; height:auto; border:1px solid var(--line); border-radius:6px; }
 .detail-figure video { display:block; width:auto; max-width:100%; max-height:70vh; background:#000; border:1px solid var(--line); border-radius:6px; }

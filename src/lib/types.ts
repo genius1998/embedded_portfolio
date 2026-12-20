@@ -1,6 +1,6 @@
 export type PublicLink = { label: string; url: string };
 export type RecordEntry = { title: string; period: string; description: string; link?: PublicLink; links?: PublicLink[] };
-export type SubSection = { title: string; body: string; image?: string; imageAlt?: string };
+export type SubSection = { title: string; body: string; code?: string; image?: string; imageAlt?: string };
 export type Section = SubSection & { subsections?: SubSection[] };
 export type Project = {
   id: string; name: string; category: string; period: string; role: string;
