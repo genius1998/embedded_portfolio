@@ -17,7 +17,7 @@ export type HomeLayer = { level: string; name: string; plain: string; proof: str
 export type TechGroup = { group: string; items: { label: string; color: string; logo: string; logoColor: string }[] };
 export type SkillGroup = { group: string; items: string[] };
 export type HomeIntro = {
-  kicker: string; title: string; accent: string; summary: string; facts: string[];
+  kicker: string; title: string; accent: string; summary: string; facts: string[]; photo?: string; photoAlt?: string;
   layers: HomeLayer[]; tech: TechGroup[];
   hwsw: { hardware: SkillGroup[]; bridge: string[]; software: SkillGroup[] }; habits: { title: string; body: string; target: string }[];
 };

@@ -412,3 +412,16 @@ button { font:inherit; color:inherit; }
   .home-layers::after,.home-title em::after { animation:none; }
   .home-layers a:hover { transform:none; }
 }
+/* Home: profile photo */
+.home-head.has-photo { grid-template-columns:minmax(0,1fr) auto; column-gap:clamp(28px,4vw,64px); align-items:start; }
+.home-head.has-photo>*:not(.home-photo) { grid-column:1; }
+.home-photo { grid-column:2; grid-row:1 / span 6; align-self:center; position:relative; width:clamp(170px,16vw,250px); margin:0; }
+.home-photo::before { content:""; position:absolute; top:0; left:0; width:100%; aspect-ratio:3/4; transform:translate(12px,12px); border:2px solid var(--signal); z-index:0; }
+.home-photo img { position:relative; z-index:1; display:block; width:100%; height:auto; aspect-ratio:3/4; object-fit:cover; border:1px solid var(--stage-ink); background:#fff; }
+.home-photo figcaption { position:relative; z-index:1; margin-top:20px; font-size:11px; color:var(--ink-2); letter-spacing:.04em; }
+@media (max-width:680px) {
+  .home-head.has-photo { grid-template-columns:1fr; }
+  .home-photo { grid-column:1; grid-row:auto; width:132px; margin-bottom:18px; order:-1; }
+  .home-photo::before { transform:translate(7px,7px); }
+  .home-photo figcaption { display:none; }
+}

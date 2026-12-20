@@ -51,7 +51,9 @@ export function validatePortfolio(data) {
     links(data.profile.links, "profile.links");
     records(data.profile.experiences, "profile.experiences"); records(data.profile.education, "profile.education"); records(data.profile.awards, "profile.awards");
   }
-  if ("home" in data && obj(data.home, "home", ["kicker", "title", "accent", "summary", "facts", "layers", "hwsw", "tech", "habits"])) {
+  if ("home" in data && obj(data.home, "home", ["kicker", "title", "accent", "summary", "facts", "layers", "hwsw", "tech", "habits"].concat(Object.keys(data.home || {}).filter((f) => ["photo", "photoAlt"].includes(f))))) {
+    if ("photo" in data.home && !isLocalImage(data.home.photo)) fail("home.photo", "/images/로 시작하는 이미지 경로를 입력하세요.");
+    if ("photo" in data.home) str(data.home.photoAlt, "home.photoAlt");
     for (const key of ["kicker", "title", "summary"]) str(data.home[key], `home.${key}`);
     str(data.home.accent, "home.accent", true);
     list(data.home.facts, "home.facts", (item, at) => str(item, at));

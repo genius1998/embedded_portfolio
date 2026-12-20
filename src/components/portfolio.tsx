@@ -42,7 +42,8 @@ function SkillPanel({ side, label, name, note, groups }: { side: "hw" | "sw"; la
 }
 function HomeScene({ home, profile, start, onGo }: { home: HomeIntro; profile: PortfolioData["profile"]; start: string; onGo: (event: MouseEvent<HTMLAnchorElement>, key: string) => void }) {
   return <section className="home-scene">
-    <header className="home-head">
+    <header className={home.photo ? "home-head has-photo" : "home-head"}>
+      {home.photo && <figure className="home-photo"><img src={sitePath(home.photo)} alt={home.photoAlt || profile.name} width={540} height={720} /><figcaption className="num">{profile.name} · {profile.role}</figcaption></figure>}
       <p className="stage-kicker num"><b>00</b><span>{home.kicker}</span></p>
       <h2 className="home-title"><Accent text={home.title} accent={home.accent} /></h2>
       <p className="home-summary">{home.summary}</p>
