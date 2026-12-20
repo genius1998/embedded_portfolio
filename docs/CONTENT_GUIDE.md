@@ -101,10 +101,22 @@
 { "name": "기술 이름", "usage": "이 기술을 실제로 어느 기능에 어떻게 사용했는지" }
 ```
 
-`writing`은 공개된 글의 링크 목록이다. 외부 HTTPS 글 주소를 사용한다. 형식:
+`writing`은 글 카드 목록이다. 카드에는 분류·기간(`category`, `date`), 제목, 요약, 대표 이미지, 태그가 보인다. 가장 간단한 형식은 외부 글로 바로 가는 링크 카드다.
 
 ```json
 { "title": "글 제목", "summary": "어떤 문제와 해결 과정을 다룬 글인지", "url": "https://example.com/my-post" }
+```
+
+카드를 눌러 사이트 안에서 본문을 보여 주려면 `id`와 `sections`를 넣는다(그 외 경험과 같은 형식). `url`이 있으면 상세 화면에 "블로그 원문" 버튼이 붙는다.
+
+```json
+{
+  "id": "my-post", "title": "글 제목", "category": "참관기", "date": "2026.06.19",
+  "summary": "카드와 상세 화면 첫머리에 보일 요약",
+  "image": "/images/writing/my-post/thumb.webp", "imageAlt": "이미지 설명",
+  "tags": ["태그"], "url": "https://example.com/my-post", "links": [],
+  "sections": [{ "title": "소제목", "body": "본문", "image": "/images/...", "imageAlt": "...", "subsections": [] }]
+}
 ```
 
 등록한 기술이나 글이 없으면 `[]`로 둔다. 사이트는 빈 목록도 처리한다.

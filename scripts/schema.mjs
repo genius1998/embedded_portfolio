@@ -130,10 +130,35 @@ export function validatePortfolio(data) {
     if (!obj(skill, at, ["name", "usage"])) return;
     str(skill.name, `${at}.name`); str(skill.usage, `${at}.usage`);
   });
+  const postIds = new Set();
   list(data.writing, "writing", (post, at) => {
-    if (!obj(post, at, ["title", "summary", "url"])) return;
+    const optional = ["url", "id", "category", "date", "image", "imageAlt", "tags", "links", "sections"];
+    if (!obj(post, at, ["title", "summary"].concat(Object.keys(post || {}).filter((f) => optional.includes(f))))) return;
     str(post.title, `${at}.title`); str(post.summary, `${at}.summary`);
-    if (!isPublicUrl(post.url, false)) fail(`${at}.url`, "https://로 시작하는 글 주소를 입력하세요.");
+    for (const key of ["category", "date", "imageAlt"]) if (key in post) str(post[key], `${at}.${key}`);
+    if ("url" in post && !isPublicUrl(post.url, false)) fail(`${at}.url`, "https://로 시작하는 글 주소를 입력하세요.");
+    if (!("sections" in post) && !("url" in post)) fail(`${at}.url`, "글 주소(url) 또는 본문(sections) 중 하나는 있어야 합니다.");
+    if ("sections" in post || "id" in post) {
+      if (typeof post.id !== "string" || !/^[a-z][a-z0-9-]*$/.test(post.id)) fail(`${at}.id`, "본문이 있는 글은 영문 소문자로 시작하는 id가 필요합니다(영문 소문자·숫자·하이픈).");
+      else if (postIds.has(post.id)) fail(`${at}.id`, "다른 글과 id가 겹칩니다.");
+      postIds.add(post.id);
+    }
+    if ("image" in post && !isLocalImage(post.image)) fail(`${at}.image`, "/images/example.png처럼 public/images 안의 파일 경로를 쓰세요.");
+    if (post.image && (typeof post.imageAlt !== "string" || !post.imageAlt.trim())) fail(`${at}.imageAlt`, "이미지 내용을 설명해 주세요.");
+    if ("tags" in post) list(post.tags, `${at}.tags`, (item, key) => str(item, key));
+    if ("links" in post) links(post.links, `${at}.links`);
+    if ("sections" in post) list(post.sections, `${at}.sections`, (section, key) => {
+      if (!obj(section, key, ["title", "body"].concat(Object.keys(section || {}).filter((f) => ["image", "imageAlt", "subsections"].includes(f))))) return;
+      str(section.title, `${key}.title`); str(section.body, `${key}.body`);
+      if ("subsections" in section) list(section.subsections, `${key}.subsections`, (sub, k2) => {
+        if (!obj(sub, k2, ["title", "body"].concat(Object.keys(sub || {}).filter((f) => ["image", "imageAlt"].includes(f))))) return;
+        str(sub.title, `${k2}.title`); str(sub.body, `${k2}.body`);
+      });
+      for (const item of [section, ...(Array.isArray(section.subsections) ? section.subsections : [])]) {
+        if ("image" in item && !isLocalMedia(item.image)) fail(`${key}.image`, "/images/example.png처럼 public/images 안의 파일 경로를 쓰세요.");
+        if (item.image && (typeof item.imageAlt !== "string" || !item.imageAlt.trim())) fail(`${key}.imageAlt`, "이미지 내용을 설명해 주세요.");
+      }
+    });
   });
   return errors;
 }

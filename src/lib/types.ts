@@ -21,6 +21,11 @@ export type HomeIntro = {
   layers: HomeLayer[]; tech: TechGroup[];
   hwsw: { hardware: SkillGroup[]; bridge: string[]; software: SkillGroup[] }; habits: { title: string; body: string; target: string }[];
 };
+export type WritingPost = {
+  title: string; summary: string; url?: string;
+  id?: string; category?: string; date?: string; image?: string; imageAlt?: string;
+  tags?: string[]; links?: PublicLink[]; sections?: Section[];
+};
 export type PortfolioData = {
   site: { title: string; description: string; example: boolean };
   profile: {
@@ -31,5 +36,5 @@ export type PortfolioData = {
   projects: Project[];
   others: SubProject[];
   skills: { name: string; usage: string }[];
-  writing: { title: string; summary: string; url: string }[];
+  writing: WritingPost[];
 };
