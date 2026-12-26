@@ -46,6 +46,12 @@ button { font:inherit; color:inherit; }
 .link-buttons a:hover { background:var(--ink); color:var(--paper); text-decoration:none; }
 .role-label { display:inline-block; margin-right:10px; padding:2px 7px; border:1px solid var(--line); font-size:11px; font-weight:600; color:var(--ink-2); vertical-align:1px; }
 .browser-side>.public-links { margin-top:16px; padding-inline:10px; }
+.visit-notice { margin:28px 0; border-top:2px solid var(--ink); }
+.visit-notice>div { display:grid; grid-template-columns:110px minmax(0,1fr); gap:4px 20px; padding:14px 0; border-bottom:1px solid var(--line); }
+.visit-notice dt { font-weight:750; }
+.visit-notice dd { margin:0; }
+.visit-toggle { min-height:44px; padding:8px 16px; background:var(--paper); border:1px solid var(--ink); font-weight:700; cursor:pointer; }
+.visit-toggle:hover { background:var(--ink); color:var(--paper); }
 .template-note { margin-top:20px; padding-inline:10px; font-size:11px; line-height:1.6; color:var(--ink-2); }
 .browser-main { min-width:0; min-height:0; overflow:auto; background:var(--stage); color:var(--stage-ink); scrollbar-width:thin; }
 .browser-main:focus { outline:none; }
@@ -420,3 +426,5 @@ button { font:inherit; color:inherit; }
   .home-photo::before { transform:translate(7px,7px); }
   .home-photo figcaption { display:none; }
 }
+@media (max-width:680px) { .visit-notice>div { grid-template-columns:1fr; } }
+.browser-resources .visit-notice-link { font-weight:400; color:var(--ink-2); }

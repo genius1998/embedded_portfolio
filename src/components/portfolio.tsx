@@ -7,6 +7,8 @@ import { ThemeToggle } from "./theme-toggle";
 import { ProjectArt } from "./project-art";
 import { ProjectDetail, ProjectSections } from "./project-detail";
 import { useReadingChrome } from "@/lib/use-reading-chrome";
+import { useVisitLog, VISIT_LOG_URL } from "@/lib/visit-log";
+import { VisitNotice } from "./visit-notice";
 
 function Links({ links, button = false }: { links: PublicLink[]; button?: boolean }) {
   return <div className={button ? "public-links link-buttons" : "public-links"}>{links.map((link) => <a key={link.url} href={link.url} {...(link.url.startsWith("https:") ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{link.label} <span aria-hidden="true">↗</span></a>)}</div>;
@@ -96,7 +98,7 @@ export function Portfolio({ data }: { data: PortfolioData }) {
   const root = useRef<HTMLDivElement>(null);
   const main = useRef<HTMLElement>(null);
   useReadingChrome(root, selected);
-  const valid = (key: string) => ["about", "others", "skills", "writing"].includes(key) || (!!home && key === "home") || others.some((o) => key === `others/${o.id}`) || data.writing.some((w) => !!w.id && !!w.sections && key === `writing/${w.id}`) || projects.some((p) => key === `project/${p.id}` || key === `project/${p.id}/details`);
+  const valid = (key: string) => ["about", "others", "skills", "writing", "visit-notice"].includes(key) || (!!home && key === "home") || others.some((o) => key === `others/${o.id}`) || data.writing.some((w) => !!w.id && !!w.sections && key === `writing/${w.id}`) || projects.some((p) => key === `project/${p.id}` || key === `project/${p.id}/details`);
   useEffect(() => {
     const sync = () => {
       let key = "";
@@ -122,6 +124,8 @@ export function Portfolio({ data }: { data: PortfolioData }) {
   const post = data.writing.find((w) => w.id && w.sections && selected === `writing/${w.id}`);
   const project = projects.find((p) => selected === `project/${p.id}` || selected === `project/${p.id}/details`);
   const detail = selected.endsWith("/details");
+  const menu: Record<string, string> = { home: "소개 첫 화면", about: "소개·이력", others: "그 외 경험", skills: "기술 스택", writing: "글과 기록", "visit-notice": "방문 기록 안내" };
+  useVisitLog(root, menu[selected] || (project ? `${project.name}${detail ? " › 만든 과정" : ""}` : other ? `그 외 경험 › ${other.name}` : post ? `글과 기록 › ${post.title}` : selected));
   const current = (key: string) => selected === key || selected === `${key}/details` ? "page" as const : undefined;
   return <div className="project-browser" ref={root}>
     <aside className="browser-side">
@@ -130,7 +134,7 @@ export function Portfolio({ data }: { data: PortfolioData }) {
         {home && <a href="#home" aria-current={current("home")} onClick={(e) => choose(e, "home")}><span className="browser-no num">00</span><b>{profile.name} 소개</b><em>한눈에 보기</em></a>}
         {projects.map((p, i) => <a key={p.id} href={`#project/${p.id}`} aria-current={current(`project/${p.id}`)} onClick={(e) => choose(e, `project/${p.id}`)}><span className="browser-no num">{String(i + 1).padStart(2, "0")}</span><b>{p.name}</b><em>{p.category}</em></a>)}
       </nav>
-      <nav className="browser-resources" aria-label="소개와 기록"><a href="#about" aria-current={current("about")} onClick={(e) => choose(e, "about")}>소개·이력</a><a href="#others" aria-current={selected === "others" || selected.startsWith("others/") ? "page" : undefined} onClick={(e) => choose(e, "others")}>그 외 경험</a><a href="#skills" aria-current={current("skills")} onClick={(e) => choose(e, "skills")}>기술 스택</a><a href="#writing" aria-current={selected === "writing" || selected.startsWith("writing/") ? "page" : undefined} onClick={(e) => choose(e, "writing")}>글과 기록</a></nav>
+      <nav className="browser-resources" aria-label="소개와 기록"><a href="#about" aria-current={current("about")} onClick={(e) => choose(e, "about")}>소개·이력</a><a href="#others" aria-current={selected === "others" || selected.startsWith("others/") ? "page" : undefined} onClick={(e) => choose(e, "others")}>그 외 경험</a><a href="#skills" aria-current={current("skills")} onClick={(e) => choose(e, "skills")}>기술 스택</a><a href="#writing" aria-current={selected === "writing" || selected.startsWith("writing/") ? "page" : undefined} onClick={(e) => choose(e, "writing")}>글과 기록</a>{VISIT_LOG_URL && <a className="visit-notice-link" href="#visit-notice" aria-current={current("visit-notice")} onClick={(e) => choose(e, "visit-notice")}>방문 기록 안내</a>}</nav>
       <Links links={profile.links} />
       {data.site.example && <p className="template-note">샘플 포트폴리오<br />내용을 내 이야기로 바꿔 보세요.</p>}
     </aside>
@@ -154,6 +158,7 @@ export function Portfolio({ data }: { data: PortfolioData }) {
           {(post.tags?.length || post.links?.length || post.url) ? <div className="detail-meta">{post.tags && <ul className="tags">{post.tags.map((name) => <li key={name}>{name}</li>)}</ul>}<Links links={[...(post.links || []), ...(post.url ? [{ label: "블로그 원문", url: post.url }] : [])]} button /></div> : null}
           <ProjectSections project={{ id: `writing-${post.id}`, sections: post.sections || [] }} /></section>
         : selected === "writing" ? <section className="text-page"><p className="eyebrow">NOTES & REVIEWS</p><h2>글과 기록</h2><p className="page-intro">행사와 대회, 면접에서 보고 배운 것을 정리한 글입니다. 카드를 누르면 자세한 내용을 볼 수 있습니다.</p>{data.writing.length ? <div className="other-list">{data.writing.map((w) => <WritingCard key={w.id || w.url} post={w} onOpen={(e) => choose(e, `writing/${w.id}`)} />)}</div> : <p className="empty-state">아직 등록한 글이 없습니다.</p>}</section>
+        : selected === "visit-notice" ? <VisitNotice email={profile.links.find((link) => link.url.startsWith("mailto:"))?.url.slice(7)} />
         : <section className="text-page"><p className="eyebrow">ABOUT ME</p><h2>{profile.name}</h2><p className="about-intro">{profile.intro}</p><Links links={profile.links} />
           {[{ name: "교육", rows: profile.education }, { name: "자격·수상", rows: profile.awards }, { name: "경험", rows: profile.experiences }].map((group) => group.rows.length > 0 && <section className="record-group" key={group.name}><h3>{group.name}</h3>{group.rows.map((row, i) => <article key={i}><span className="num">{row.period}</span><div><h4>{row.title}</h4><p>{row.description}</p>{(row.link || (row.links?.length ?? 0) > 0) && <Links links={[...(row.link ? [row.link] : []), ...(row.links ?? [])]} />}</div></article>)}</section>)}
         </section>}
