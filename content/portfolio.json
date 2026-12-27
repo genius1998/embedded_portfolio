@@ -37,6 +37,11 @@
         "description": "교육 중입니다. 지금까지 임베디드 C언어, 리눅스 셸, 리눅스 시스템 프로그래밍, 라즈베리파이와 AI, 임베디드 제품 개발(Jetson Nano), 임베디드 Firmware(STM32·RA6E1), 임베디드 AIoT(ESP32·MQTT·Node-RED·AWS IoT Core) 과정을 들었습니다."
       },
       {
+        "title": "웹킷(Webkit)640 풀스택 개발자 양성과정",
+        "period": "2024.07 – 2024.11",
+        "description": "금오공대에서 진행한 5기 과정입니다. Spring Boot, React, React Native, MariaDB 등 웹·앱 개발 기술을 배웠습니다."
+      },
+      {
         "title": "국립금오공과대학교 전자공학부 반도체시스템전공",
         "period": "2026.02 졸업",
         "description": "Verilog HDL 디지털 제어 시스템 설계 과제를 했고, 졸업 프로젝트로 ROS 2 쓰레기 수거·분리배출 로봇을 3인 팀으로 만들었습니다."
