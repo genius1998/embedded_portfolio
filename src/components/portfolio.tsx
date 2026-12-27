@@ -74,15 +74,10 @@ function HomeScene({ home, profile, start, onGo }: { home: HomeIntro; profile: P
           <a href={`#${layer.target}`} onClick={(e) => onGo(e, layer.target)}>
             <span className="home-layer-level num">{layer.level}</span>
             <span className="home-layer-body"><b>{layer.name}</b><span>{layer.plain}</span></span>
-            <span className="home-layer-proof">{layer.proof}<span aria-hidden="true"> →</span></span>
           </a>
         </li>)}
       </ol>
       <p className="home-stack-foot num"><span>보이는 동작</span><span aria-hidden="true">↕</span><span>칩 안의 회로</span></p>
-    </section>
-    <section className="home-habits" aria-labelledby="home-habits-title">
-      <h3 id="home-habits-title">이렇게 일합니다</h3>
-      <div>{home.habits.map((habit, i) => <a key={habit.title} href={`#${habit.target}`} onClick={(e) => onGo(e, habit.target)}><span className="num">{String(i + 1).padStart(2, "0")}</span><b>{habit.title}</b><p>{habit.body}</p><em>과정 보기 →</em></a>)}</div>
     </section>
     <footer className="home-foot"><Links links={profile.links} button /></footer>
   </section>;

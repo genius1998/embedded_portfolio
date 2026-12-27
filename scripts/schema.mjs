@@ -51,13 +51,13 @@ export function validatePortfolio(data) {
     links(data.profile.links, "profile.links");
     records(data.profile.experiences, "profile.experiences"); records(data.profile.education, "profile.education"); records(data.profile.awards, "profile.awards");
   }
-  if ("home" in data && obj(data.home, "home", ["kicker", "title", "accent", "summary", "facts", "layers", "hwsw", "tech", "habits"].concat(Object.keys(data.home || {}).filter((f) => ["photo", "photoAlt"].includes(f))))) {
+  if ("home" in data && obj(data.home, "home", ["kicker", "title", "accent", "summary", "facts", "layers", "hwsw", "tech"].concat(Object.keys(data.home || {}).filter((f) => ["photo", "photoAlt"].includes(f))))) {
     if ("photo" in data.home && !isLocalImage(data.home.photo)) fail("home.photo", "/images/로 시작하는 이미지 경로를 입력하세요.");
     if ("photo" in data.home) str(data.home.photoAlt, "home.photoAlt");
     for (const key of ["kicker", "title", "summary"]) str(data.home[key], `home.${key}`);
     str(data.home.accent, "home.accent", true);
     list(data.home.facts, "home.facts", (item, at) => str(item, at));
-    list(data.home.layers, "home.layers", (layer, at) => { if (obj(layer, at, ["level", "name", "plain", "proof", "target"])) for (const key of ["level", "name", "plain", "proof", "target"]) str(layer[key], `${at}.${key}`); });
+    list(data.home.layers, "home.layers", (layer, at) => { if (obj(layer, at, ["level", "name", "plain", "target"])) for (const key of ["level", "name", "plain", "target"]) str(layer[key], `${at}.${key}`); });
     if (obj(data.home.hwsw, "home.hwsw", ["hardware", "bridge", "software"])) {
       list(data.home.hwsw.bridge, "home.hwsw.bridge", (item, at) => str(item, at));
       for (const side of ["hardware", "software"]) list(data.home.hwsw[side], `home.hwsw.${side}`, (group, at) => {
@@ -75,7 +75,6 @@ export function validatePortfolio(data) {
         if (!["white", "black"].includes(item.logoColor)) fail(`${itemAt}.logoColor`, "white 또는 black이어야 합니다.");
       });
     });
-    list(data.home.habits, "home.habits", (habit, at) => { if (obj(habit, at, ["title", "body", "target"])) for (const key of ["title", "body", "target"]) str(habit[key], `${at}.${key}`); });
   }
   const ids = new Set();
   list(data.projects, "projects", (p, at) => {

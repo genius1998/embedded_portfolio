@@ -113,28 +113,24 @@
         "level": "AI · 로봇",
         "name": "Jetson Nano 자율주행·콘 우회·픽앤플레이스",
         "plain": "Isaac Sim에서 학습한 모델을 실물 로봇에 올려, 선을 따라 달리며 길을 막은 콘은 사선 길로 돌아가고 색깔 큐브는 로봇팔로 집어 같은 색 통에 넣게 했습니다.",
-        "proof": "실물 최종 주행 2번(밝은·어두운 조명) 모두 콘 3번 우회, 큐브 3색 모두 담음",
         "target": "project/jetson-nano-road-following"
       },
       {
         "level": "운영체제",
         "name": "Raspberry Pi 5 리눅스 커널 드라이버",
         "plain": "운영체제 안쪽에 들어가, 버튼과 LED를 직접 움직이는 드라이버를 만들었습니다.",
-        "proof": "실제 보드 자동 점검 23개 모두 통과",
         "target": "others/rpi5-gpio-driver"
       },
       {
         "level": "펌웨어",
         "name": "STM32 2륜 밸런싱 로봇",
         "plain": "1초에 250번 기울기를 재고 바퀴를 돌려, 두 바퀴로 스스로 서 있습니다.",
-        "proof": "4ms마다 한 번씩 도는 제어 루프",
         "target": "project/balance-bot"
       },
       {
         "level": "하드웨어",
         "name": "FPGA·RISC-V 기반 미니 SSD",
         "plain": "칩 하나에 RISC-V CPU와 데이터 전용 회로를 함께 넣어, 사진을 저장하는 작은 SSD를 만들었습니다.",
-        "proof": "CPU가 직접 옮길 때보다 8배 이상 빠른 전송",
         "target": "project/real-nand-mini-ssd"
       }
     ],
@@ -381,23 +377,6 @@
             "logoColor": "white"
           }
         ]
-      }
-    ],
-    "habits": [
-      {
-        "title": "원인을 재서 확인합니다",
-        "body": "밸런싱 로봇에서 모터가 셀 때마다 센서 통신이 끊겼습니다. 모터와 센서가 같은 접지 선을 나눠 쓰는 것이 원인이라고 보고, 선을 나눠 해결했습니다.",
-        "target": "project/balance-bot/details"
-      },
-      {
-        "title": "실물에서 생길 문제를 미리 찾습니다",
-        "body": "시뮬레이터에서 잘 달리던 로봇을 조명 7가지로 바꿔 시험해, 선을 놓치는 문제를 찾았습니다. 고친 뒤 7가지 조명 모두에서 완주했습니다.",
-        "target": "project/jetson-nano-road-following/details"
-      },
-      {
-        "title": "일부러 망가뜨려 봅니다",
-        "body": "미니 SSD에 사진을 저장하는 도중 선을 직접 뽑는 시험을 반복했습니다. 다시 꽂았을 때 멈춘 곳부터 이어서 저장되는지 확인했습니다.",
-        "target": "project/real-nand-mini-ssd/details"
       }
     ]
   },

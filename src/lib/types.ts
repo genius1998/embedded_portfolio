@@ -13,13 +13,13 @@ export type SubProject = {
   id: string; name: string; category: string; period: string; summary: string;
   stack: string[]; links: PublicLink[]; image: string; imageAlt: string; sections: Section[];
 };
-export type HomeLayer = { level: string; name: string; plain: string; proof: string; target: string };
+export type HomeLayer = { level: string; name: string; plain: string; target: string };
 export type TechGroup = { group: string; items: { label: string; color: string; logo: string; logoColor: string }[] };
 export type SkillGroup = { group: string; items: string[] };
 export type HomeIntro = {
   kicker: string; title: string; accent: string; summary: string; facts: string[]; photo?: string; photoAlt?: string;
   layers: HomeLayer[]; tech: TechGroup[];
-  hwsw: { hardware: SkillGroup[]; bridge: string[]; software: SkillGroup[] }; habits: { title: string; body: string; target: string }[];
+  hwsw: { hardware: SkillGroup[]; bridge: string[]; software: SkillGroup[] };
 };
 export type WritingPost = {
   title: string; summary: string; url?: string;
